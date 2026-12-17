@@ -1,6 +1,6 @@
 "use client";
 import type { Article, Project, ContentKind } from "@/domain/models";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { postSchema, projectSchema } from "@/domain/schemas";
 import type { CategoryInput } from "@/domain/models";
 import Link from "next/link";
@@ -16,300 +16,918 @@ type ContentDocument = Pick<
       Pick<Project, "type" | "description" | "products">
   >;
 type EditorState = { kind: ContentKind; document: ContentDocument | null };
+
+const POST_CATEGORY_PRESETS = [
+  "Chọn cửa",
+  "Kinh nghiệm",
+  "Vật liệu",
+  "Báo giá",
+  "Bảo dưỡng",
+  "Thi công thực tế",
+];
+
+const PROJECT_TYPE_PRESETS = [
+  "Nhà phố",
+  "Văn phòng & Showroom",
+  "Công trình doanh nghiệp",
+  "Nội thất",
+  "Biệt thự",
+];
+
+const ARTICLE_OUTLINE_TEMPLATE = [
+  {
+    title: "1. Nhu cầu và đặc điểm không gian",
+    text: "",
+  },
+  {
+    title: "2. Giải pháp nhôm kính phù hợp",
+    text: "",
+  },
+  {
+    title: "3. Lưu ý khi khảo sát và thi công",
+    text: "",
+  },
+];
+
+function toVietnameseSlug(value: string) {
+  return value
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/đ/g, "d")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 120);
+}
+
+function countWords(text: string) {
+  const trimmed = text.trim();
+  return trimmed ? trimmed.split(/\s+/).length : 0;
+}
+
+function estimateReadingTime(
+  intro: string,
+  sections: { title: string; text: string }[],
+) {
+  const totalWords =
+    countWords(intro) +
+    sections.reduce(
+      (sum, section) =>
+        sum + countWords(section.title) + countWords(section.text),
+      0,
+    );
+  const minutes = Math.max(1, Math.ceil(totalWords / 200));
+  return { totalWords, label: `${minutes} phút đọc` };
+}
+
 function Editor({
   kind,
   document,
   onClose,
 }: EditorState & { onClose: () => void }) {
-  const { saveContent, uploadImage, products } = useSite();
+  const { saveContent, uploadImage, products, articles, projects, media } =
+    useSite();
   const ref = useRef<HTMLDialogElement>(null);
+  const formRef = useRef<HTMLFormElement>(null);
+  const post = kind === "posts";
+  const isEditing = Boolean(document);
+
+  const [mode, setMode] = useState<"edit" | "preview">("edit");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [uploading, setUploading] = useState(false);
+  const [showLibrary, setShowLibrary] = useState(false);
+  const [productQuery, setProductQuery] = useState("");
+
+  const [title, setTitle] = useState(document?.title || "");
+  const [slug, setSlug] = useState(document?.slug || document?.id || "");
+  const [slugEdited, setSlugEdited] = useState(isEditing);
+  const [status, setStatus] = useState<"draft" | "published">(
+    document?.status || "draft",
+  );
+  const [category, setCategory] = useState(
+    document?.category || (post ? "Kinh nghiệm" : "house"),
+  );
+  const [projectType, setProjectType] = useState(document?.type || "Nhà phố");
+  const [summary, setSummary] = useState(
+    document?.intro || document?.description || "",
+  );
   const [image, setImage] = useState(
     document?.image ||
       products[0]?.image ||
       "/images/real/cua-di-nhom-xingfa-4-canh.webp",
   );
   const [sections, setSections] = useState(
-    document?.sections || [{ title: "", text: "" }],
+    document?.sections?.length
+      ? document.sections.map((item) => ({ ...item }))
+      : [{ title: "", text: "" }],
   );
+  const [selectedProducts, setSelectedProducts] = useState<string[]>(
+    document?.products ? [...document.products] : [],
+  );
+  const [customTime, setCustomTime] = useState(document?.time || "");
+  const [timeEdited, setTimeEdited] = useState(Boolean(document?.time));
+
+  const reading = useMemo(
+    () => estimateReadingTime(summary, sections),
+    [summary, sections],
+  );
+  const effectiveTime = timeEdited ? customTime : reading.label;
+
+  const postCategorySuggestions = useMemo(() => {
+    const existing = articles
+      .map((item) => item.category.trim())
+      .filter(Boolean);
+    return Array.from(new Set([...POST_CATEGORY_PRESETS, ...existing]));
+  }, [articles]);
+
+  const libraryImages = useMemo(() => {
+    const seen = new Set<string>();
+    const list: { url: string; label: string }[] = [];
+    const add = (url: string | undefined, label: string) => {
+      if (!url || seen.has(url)) return;
+      seen.add(url);
+      list.push({ url, label });
+    };
+    for (const item of media)
+      add(item.url, item.alt || item.filename || "Ảnh thư viện");
+    for (const item of products) add(item.image, item.name);
+    for (const item of projects) add(item.image, item.title);
+    for (const item of articles) add(item.image, item.title);
+    return list;
+  }, [media, products, projects, articles]);
+
+  const filteredProducts = useMemo(() => {
+    const normalized = productQuery.trim().toLowerCase();
+    if (!normalized) return products;
+    return products.filter(
+      (item) =>
+        item.name.toLowerCase().includes(normalized) ||
+        item.code.toLowerCase().includes(normalized),
+    );
+  }, [products, productQuery]);
+
   useEffect(() => {
     ref.current?.showModal();
   }, []);
-  const post = kind === "posts";
+
+  const handleTitleChange = (nextTitle: string) => {
+    setTitle(nextTitle);
+    if (!isEditing && !slugEdited) {
+      setSlug(toVietnameseSlug(nextTitle));
+    }
+  };
+
+  const moveSection = (index: number, direction: -1 | 1) => {
+    const target = index + direction;
+    if (target < 0 || target >= sections.length) return;
+    setSections((current) => {
+      const next = [...current];
+      const [moved] = next.splice(index, 1);
+      next.splice(target, 0, moved);
+      return next;
+    });
+  };
+
+  const submitContent = useCallback(async () => {
+    if (busy || uploading) return;
+    setError("");
+
+    const normalizedTitle = title.trim();
+    const normalizedSlug = (
+      isEditing ? slug : slug.trim() || toVietnameseSlug(normalizedTitle)
+    ).trim();
+    const normalizedSummary = summary.trim();
+
+    if (normalizedTitle.length < 3) {
+      setMode("edit");
+      setError("Vui lòng nhập tiêu đề tối thiểu 3 ký tự.");
+      return;
+    }
+    if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(normalizedSlug)) {
+      setMode("edit");
+      setError(
+        "Đường dẫn chỉ gồm chữ thường không dấu, số và dấu gạch ngang (ví dụ: chon-cua-nhom-xingfa).",
+      );
+      return;
+    }
+    if (!normalizedSummary) {
+      setMode("edit");
+      setError(
+        post
+          ? "Vui lòng nhập đoạn mở đầu bài viết."
+          : "Vui lòng nhập mô tả công trình.",
+      );
+      return;
+    }
+    if (post) {
+      const emptyIndex = sections.findIndex(
+        (section) => !section.title.trim() || !section.text.trim(),
+      );
+      if (emptyIndex >= 0) {
+        setMode("edit");
+        setError(
+          `Phần ${emptyIndex + 1} chưa đủ tiêu đề hoặc nội dung. Vui lòng điền đầy đủ hoặc bỏ phần trống.`,
+        );
+        return;
+      }
+    }
+
+    setBusy(true);
+    const common = {
+      slug: normalizedSlug,
+      title: normalizedTitle,
+      category: category.trim(),
+      image,
+      status,
+    };
+    const data = post
+      ? {
+          ...common,
+          intro: normalizedSummary,
+          time: effectiveTime.trim() || reading.label,
+          sections: sections.map((section) => ({
+            title: section.title.trim(),
+            text: section.text.trim(),
+          })),
+        }
+      : {
+          ...common,
+          type: projectType.trim(),
+          description: normalizedSummary,
+          images: [image],
+          products: selectedProducts,
+        };
+    const parsed =
+      kind === "posts"
+        ? postSchema.safeParse(data)
+        : projectSchema.safeParse(data);
+    if (!parsed.success) {
+      setError(parsed.error.issues[0].message);
+      setBusy(false);
+      return;
+    }
+    const result = await saveContent(kind, parsed.data);
+    if (result.ok) onClose();
+    else {
+      setError(result.error);
+      setBusy(false);
+    }
+  }, [
+    busy,
+    uploading,
+    title,
+    isEditing,
+    slug,
+    summary,
+    post,
+    sections,
+    category,
+    image,
+    status,
+    effectiveTime,
+    reading.label,
+    projectType,
+    selectedProducts,
+    kind,
+    saveContent,
+    onClose,
+  ]);
+
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "s") {
+        event.preventDefault();
+        void submitContent();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [submitContent]);
+
   return (
     <dialog
       ref={ref}
-      className="admin-dialog dialog-wide"
+      className="admin-dialog content-editor-dialog"
       onCancel={onClose}
       aria-label={post ? "Biên tập bài viết" : "Biên tập công trình"}
     >
-      <div className="dialog-heading">
-        <h2>{post ? "Biên tập bài viết" : "Biên tập công trình"}</h2>
-        <button
-          type="button"
-          className="icon-button"
-          onClick={onClose}
-          aria-label="Đóng cửa sổ"
-        >
-          <Icon name="close" />
-        </button>
+      <div className="content-editor-header">
+        <div className="content-editor-heading">
+          <h2>{post ? "Biên tập bài viết" : "Biên tập công trình"}</h2>
+          <div className="content-editor-meta">
+            <span
+              className={`badge ${status === "published" ? "badge-green" : "badge-gold"}`}
+            >
+              {status === "published" ? "Xuất bản" : "Bản nháp"}
+            </span>
+            {post && (
+              <span className="content-editor-stats">
+                {reading.totalWords} từ · {effectiveTime || reading.label}
+              </span>
+            )}
+          </div>
+        </div>
+        <div className="content-editor-header-actions">
+          <div
+            className="content-editor-tabs"
+            role="tablist"
+            aria-label="Chế độ biên tập"
+          >
+            <button
+              type="button"
+              role="tab"
+              aria-selected={mode === "edit"}
+              className={mode === "edit" ? "active" : ""}
+              onClick={() => setMode("edit")}
+            >
+              <Icon name="edit" size={15} />
+              Soạn thảo
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={mode === "preview"}
+              className={mode === "preview" ? "active" : ""}
+              onClick={() => setMode("preview")}
+            >
+              <Icon name="eye" size={15} />
+              Xem trước
+            </button>
+          </div>
+          <button
+            type="button"
+            className="icon-button"
+            onClick={onClose}
+            aria-label="Đóng cửa sổ"
+          >
+            <Icon name="close" />
+          </button>
+        </div>
       </div>
+
       <form
-        className="editor-form"
-        onSubmit={async (event) => {
+        ref={formRef}
+        className="content-editor-form"
+        noValidate
+        onSubmit={(event) => {
           event.preventDefault();
-          if (busy) return;
-          setBusy(true);
-          setError("");
-          const form = new FormData(event.currentTarget);
-          const common = {
-            slug: String(form.get("slug")),
-            title: String(form.get("title")),
-            category: String(form.get("category")),
-            image,
-            status: String(form.get("status")),
-          };
-          const data = post
-            ? {
-                ...common,
-                intro: String(form.get("summary")),
-                time: String(form.get("time")),
-                sections,
-              }
-            : {
-                ...common,
-                type: String(form.get("type")),
-                description: String(form.get("summary")),
-                images: [image],
-                products: form.getAll("products").map(String),
-              };
-          const parsed =
-            kind === "posts"
-              ? postSchema.safeParse(data)
-              : projectSchema.safeParse(data);
-          if (!parsed.success) {
-            setError(parsed.error.issues[0].message);
-            setBusy(false);
-            return;
-          }
-          const result = await saveContent(kind, parsed.data);
-          if (result.ok) onClose();
-          else {
-            setError(result.error);
-            setBusy(false);
-          }
+          void submitContent();
         }}
       >
-        <div className="form-grid">
-          <label className="full-width">
-            Tiêu đề
-            <input
-              name="title"
-              required
-              maxLength={180}
-              defaultValue={document?.title}
-            />
-          </label>
-          <label>
-            Đường dẫn không dấu
-            <input
-              name="slug"
-              required
-              pattern="[a-z0-9]+(-[a-z0-9]+)*"
-              maxLength={120}
-              defaultValue={document?.slug || document?.id || ""}
-              readOnly={Boolean(document)}
-            />
-          </label>
-          <label>
-            Trạng thái
-            <select name="status" defaultValue={document?.status || "draft"}>
-              <option value="draft">Bản nháp</option>
-              <option value="published">Xuất bản</option>
-            </select>
-          </label>
-          <label>
-            Nhóm nội dung
-            {post ? (
-              <input
-                name="category"
-                required
-                maxLength={100}
-                defaultValue={document?.category}
-              />
-            ) : (
-              <select
-                name="category"
-                defaultValue={document?.category || "house"}
-              >
-                <option value="house">Nhà phố</option>
-                <option value="villa">Biệt thự</option>
-                <option value="interior">Nội thất</option>
-                <option value="other">Khác</option>
-              </select>
-            )}
-          </label>
-          {post ? (
-            <label>
-              Thời gian đọc
-              <input
-                name="time"
-                maxLength={40}
-                defaultValue={document?.time || "3 phút đọc"}
-              />
-            </label>
+        <div className="content-editor-body">
+          {mode === "preview" ? (
+            <article className="content-preview">
+              <div className="content-preview-cover">
+                <img src={image} alt={title || "Ảnh đại diện"} />
+              </div>
+              <div className="content-preview-meta">
+                <span>{post ? category || "Cẩm nang" : projectType}</span>
+                {post && <span>{effectiveTime || reading.label}</span>}
+              </div>
+              <h1>{title || "Chưa có tiêu đề"}</h1>
+              <p className="content-preview-intro">
+                {summary || "Chưa có đoạn mở đầu."}
+              </p>
+              {post ? (
+                <div className="content-preview-sections">
+                  {sections.map((section, index) => (
+                    <section key={index}>
+                      <h3>{section.title || `Phần ${index + 1}`}</h3>
+                      {(section.text || "Chưa có nội dung.")
+                        .split(/\n+/)
+                        .map((paragraph, pIndex) => (
+                          <p key={pIndex}>{paragraph}</p>
+                        ))}
+                    </section>
+                  ))}
+                </div>
+              ) : (
+                selectedProducts.length > 0 && (
+                  <div className="content-preview-related">
+                    <h3>Hạng mục nhôm kính liên quan</h3>
+                    <ul>
+                      {products
+                        .filter((item) => selectedProducts.includes(item.id))
+                        .map((item) => (
+                          <li key={item.id}>{item.name}</li>
+                        ))}
+                    </ul>
+                  </div>
+                )
+              )}
+            </article>
           ) : (
-            <label>
-              Loại công trình
-              <input
-                name="type"
-                maxLength={100}
-                required
-                defaultValue={document?.type}
-                placeholder="Nhà phố, biệt thự..."
-              />
-            </label>
-          )}
-          <label className="full-width">
-            {post ? "Mở đầu bài viết" : "Mô tả công trình"}
-            <textarea
-              name="summary"
-              required
-              rows={3}
-              maxLength={post ? 1000 : 3000}
-              defaultValue={document?.intro || document?.description}
-            />
-          </label>
-          <div className="full-width content-image-picker">
-            <img src={image} alt="Ảnh đại diện nội dung" />
-            <label className="button button-outline">
-              <Icon name="upload" size={17} />
-              Tải ảnh đại diện
-              <input
-                type="file"
-                accept="image/jpeg,image/png,image/webp"
-                className="sr-only"
-                onChange={async (event) => {
-                  const file = event.target.files?.[0];
-                  if (!file) return;
-                  setBusy(true);
-                  const result = await uploadImage(
-                    file,
-                    document?.title || file.name,
-                  );
-                  if (result.ok) setImage(result.url);
-                  else setError(result.error);
-                  setBusy(false);
-                }}
-              />
-            </label>
-          </div>
-          {post ? (
-            <div className="full-width content-sections">
-              {sections.map((section, index) => (
-                <fieldset key={index}>
-                  <legend>Phần {index + 1}</legend>
-                  <label>
-                    Tiêu đề phần
+            <div className="content-editor-grid">
+              <div className="content-editor-main">
+                <div className="content-card">
+                  <label className="content-field">
+                    <span className="content-field-head">
+                      <strong>Tiêu đề</strong>
+                      <small>{title.length}/180</small>
+                    </span>
                     <input
+                      name="title"
                       required
                       maxLength={180}
-                      value={section.title}
+                      className="content-title-input"
+                      placeholder={
+                        post
+                          ? "Ví dụ: Kinh nghiệm chọn cửa nhôm Xingfa cho nhà phố"
+                          : "Ví dụ: Thi công cửa nhôm kính mặt tiền nhà phố Bình Tân"
+                      }
+                      value={title}
                       onChange={(event) =>
-                        setSections((current) =>
-                          current.map((item, i) =>
-                            i === index
-                              ? { ...item, title: event.target.value }
-                              : item,
-                          ),
-                        )
+                        handleTitleChange(event.target.value)
                       }
                     />
                   </label>
-                  <label>
-                    Nội dung
+
+                  <label className="content-field">
+                    <span className="content-field-head">
+                      <strong>
+                        {post ? "Mở đầu bài viết" : "Mô tả công trình"}
+                      </strong>
+                      <small>
+                        {summary.length}/{post ? 1000 : 3000}
+                      </small>
+                    </span>
                     <textarea
+                      name="summary"
                       required
-                      rows={5}
-                      maxLength={10000}
-                      value={section.text}
-                      onChange={(event) =>
-                        setSections((current) =>
-                          current.map((item, i) =>
-                            i === index
-                              ? { ...item, text: event.target.value }
-                              : item,
-                          ),
-                        )
+                      rows={3}
+                      maxLength={post ? 1000 : 3000}
+                      placeholder={
+                        post
+                          ? "Tóm tắt ngắn gọn nội dung chính để người đọc nắm nhanh bài viết..."
+                          : "Mô tả ngắn về không gian, giải pháp nhôm kính và điểm nổi bật của công trình..."
                       }
+                      value={summary}
+                      onChange={(event) => setSummary(event.target.value)}
                     />
                   </label>
-                  {sections.length > 1 && (
+                </div>
+
+                {post ? (
+                  <div className="content-sections-wrap">
+                    <div className="content-sections-bar">
+                      <div>
+                        <h3>Nội dung chi tiết ({sections.length} phần)</h3>
+                        <p>
+                          Chia bài viết thành từng mục rõ ràng để khách dễ đọc
+                          trên cả máy tính và điện thoại.
+                        </p>
+                      </div>
+                      <div className="content-sections-bar-actions">
+                        {!isEditing &&
+                          sections.length === 1 &&
+                          !sections[0].title &&
+                          !sections[0].text && (
+                            <button
+                              type="button"
+                              className="button button-outline content-small-btn"
+                              onClick={() =>
+                                setSections(
+                                  ARTICLE_OUTLINE_TEMPLATE.map((item) => ({
+                                    ...item,
+                                  })),
+                                )
+                              }
+                            >
+                              <Icon name="file" size={15} />
+                              Gợi ý dàn ý 3 phần
+                            </button>
+                          )}
+                        <button
+                          type="button"
+                          className="button button-outline content-small-btn"
+                          onClick={() =>
+                            setSections((current) => [
+                              ...current,
+                              { title: "", text: "" },
+                            ])
+                          }
+                          disabled={sections.length >= 30}
+                        >
+                          <Icon name="plus" size={15} />
+                          Thêm phần
+                        </button>
+                      </div>
+                    </div>
+
+                    {sections.map((section, index) => (
+                      <div className="content-section-card" key={index}>
+                        <div className="content-section-head">
+                          <span className="content-section-badge">
+                            Phần {index + 1}
+                          </span>
+                          <div className="content-section-actions">
+                            <button
+                              type="button"
+                              className="content-mini-btn"
+                              title="Chuyển lên"
+                              disabled={index === 0}
+                              onClick={() => moveSection(index, -1)}
+                            >
+                              ↑ Lên
+                            </button>
+                            <button
+                              type="button"
+                              className="content-mini-btn"
+                              title="Chuyển xuống"
+                              disabled={index === sections.length - 1}
+                              onClick={() => moveSection(index, 1)}
+                            >
+                              ↓ Xuống
+                            </button>
+                            {sections.length > 1 && (
+                              <button
+                                type="button"
+                                className="content-mini-btn danger"
+                                title="Xóa phần này"
+                                onClick={() =>
+                                  setSections((current) =>
+                                    current.filter((_, i) => i !== index),
+                                  )
+                                }
+                              >
+                                <Icon name="trash" size={14} />
+                                Xóa
+                              </button>
+                            )}
+                          </div>
+                        </div>
+
+                        <label className="content-field">
+                          <span className="content-field-head">
+                            <strong>Tiêu đề phần</strong>
+                          </span>
+                          <input
+                            required
+                            maxLength={180}
+                            placeholder={`Ví dụ: ${index + 1}. Tiêu chí chọn hệ nhôm và độ dày kính`}
+                            value={section.title}
+                            onChange={(event) =>
+                              setSections((current) =>
+                                current.map((item, i) =>
+                                  i === index
+                                    ? { ...item, title: event.target.value }
+                                    : item,
+                                ),
+                              )
+                            }
+                          />
+                        </label>
+
+                        <label className="content-field">
+                          <span className="content-field-head">
+                            <strong>Nội dung</strong>
+                            <small>{countWords(section.text)} từ</small>
+                          </span>
+                          <textarea
+                            required
+                            rows={5}
+                            maxLength={10000}
+                            placeholder="Nhập nội dung chi tiết cho phần này..."
+                            value={section.text}
+                            onChange={(event) =>
+                              setSections((current) =>
+                                current.map((item, i) =>
+                                  i === index
+                                    ? { ...item, text: event.target.value }
+                                    : item,
+                                ),
+                              )
+                            }
+                          />
+                        </label>
+                      </div>
+                    ))}
+
                     <button
                       type="button"
-                      className="text-link"
+                      className="button button-outline content-add-section-btn"
                       onClick={() =>
-                        setSections((current) =>
-                          current.filter((_, i) => i !== index),
-                        )
+                        setSections((current) => [
+                          ...current,
+                          { title: "", text: "" },
+                        ])
                       }
+                      disabled={sections.length >= 30}
                     >
-                      Bỏ phần này
+                      <Icon name="plus" size={16} />
+                      Thêm phần nội dung mới
                     </button>
+                  </div>
+                ) : (
+                  <div className="content-card">
+                    <div className="content-field-head">
+                      <strong>
+                        Sản phẩm liên quan ({selectedProducts.length} đã chọn)
+                      </strong>
+                    </div>
+                    <input
+                      type="search"
+                      className="content-product-search"
+                      placeholder="Tìm nhanh theo tên sản phẩm..."
+                      value={productQuery}
+                      onChange={(event) => setProductQuery(event.target.value)}
+                    />
+                    <div className="content-product-grid">
+                      {filteredProducts.map((product) => {
+                        const checked = selectedProducts.includes(product.id);
+                        return (
+                          <label
+                            key={product.id}
+                            className={`content-product-option${checked ? " checked" : ""}`}
+                          >
+                            <input
+                              type="checkbox"
+                              name="products"
+                              value={product.id}
+                              checked={checked}
+                              onChange={(event) =>
+                                setSelectedProducts((current) =>
+                                  event.target.checked
+                                    ? [...current, product.id]
+                                    : current.filter((id) => id !== product.id),
+                                )
+                              }
+                            />
+                            <img src={product.image} alt="" />
+                            <span>{product.name}</span>
+                          </label>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              <aside className="content-editor-sidebar">
+                <div className="content-card">
+                  <span className="content-sidebar-title">Trạng thái</span>
+                  <div className="content-status-toggle" role="group">
+                    <button
+                      type="button"
+                      className={status === "draft" ? "active" : ""}
+                      onClick={() => setStatus("draft")}
+                    >
+                      Bản nháp
+                    </button>
+                    <button
+                      type="button"
+                      className={
+                        status === "published" ? "active published" : ""
+                      }
+                      onClick={() => setStatus("published")}
+                    >
+                      Xuất bản
+                    </button>
+                  </div>
+                  <p className="content-sidebar-hint">
+                    {status === "published"
+                      ? "Nội dung sẽ hiển thị công khai trên website ngay sau khi lưu."
+                      : "Bản nháp chỉ hiển thị trong trang quản trị để bạn hoàn thiện dần."}
+                  </p>
+                </div>
+
+                <div className="content-card">
+                  <span className="content-sidebar-title">Ảnh đại diện</span>
+                  <div className="content-cover-preview">
+                    <img src={image} alt="Ảnh đại diện nội dung" />
+                  </div>
+                  <div className="content-cover-actions">
+                    <label className="button button-outline content-small-btn">
+                      <Icon name="upload" size={16} />
+                      {uploading ? "Đang tải ảnh..." : "Tải ảnh mới"}
+                      <input
+                        type="file"
+                        accept="image/jpeg,image/png,image/webp"
+                        className="sr-only"
+                        disabled={uploading}
+                        onChange={async (event) => {
+                          const file = event.target.files?.[0];
+                          event.target.value = "";
+                          if (!file) return;
+                          setUploading(true);
+                          setError("");
+                          const result = await uploadImage(
+                            file,
+                            title || file.name,
+                          );
+                          if (result.ok) {
+                            setImage(result.url);
+                            setShowLibrary(false);
+                          } else setError(result.error);
+                          setUploading(false);
+                        }}
+                      />
+                    </label>
+                    <button
+                      type="button"
+                      className="button button-outline content-small-btn"
+                      onClick={() => setShowLibrary((value) => !value)}
+                    >
+                      <Icon name="image" size={16} />
+                      {showLibrary ? "Ẩn thư viện" : "Chọn ảnh có sẵn"}
+                    </button>
+                  </div>
+                  {showLibrary && (
+                    <div className="content-library-grid">
+                      {libraryImages.map((item) => (
+                        <button
+                          key={item.url}
+                          type="button"
+                          className={`content-library-thumb${image === item.url ? " selected" : ""}`}
+                          title={item.label}
+                          onClick={() => {
+                            setImage(item.url);
+                            setShowLibrary(false);
+                          }}
+                        >
+                          <img src={item.url} alt={item.label} />
+                        </button>
+                      ))}
+                    </div>
                   )}
-                </fieldset>
-              ))}
-              <button
-                type="button"
-                className="button button-outline"
-                onClick={() =>
-                  setSections((current) => [
-                    ...current,
-                    { title: "", text: "" },
-                  ])
-                }
-                disabled={sections.length >= 30}
-              >
-                <Icon name="plus" size={16} />
-                Thêm phần nội dung
-              </button>
+                </div>
+
+                <div className="content-card">
+                  <span className="content-sidebar-title">
+                    Phân loại & đường dẫn
+                  </span>
+
+                  <label className="content-field">
+                    <span className="content-field-head">
+                      <strong>Nhóm nội dung</strong>
+                    </span>
+                    {post ? (
+                      <>
+                        <input
+                          name="category"
+                          required
+                          maxLength={100}
+                          placeholder="Ví dụ: Kinh nghiệm, Chọn cửa..."
+                          value={category}
+                          onChange={(event) => setCategory(event.target.value)}
+                        />
+                        <div className="content-chips">
+                          {postCategorySuggestions.map((preset) => (
+                            <button
+                              key={preset}
+                              type="button"
+                              className={category === preset ? "active" : ""}
+                              onClick={() => setCategory(preset)}
+                            >
+                              {preset}
+                            </button>
+                          ))}
+                        </div>
+                      </>
+                    ) : (
+                      <select
+                        name="category"
+                        value={category}
+                        onChange={(event) => setCategory(event.target.value)}
+                      >
+                        <option value="house">Nhà phố</option>
+                        <option value="villa">Biệt thự</option>
+                        <option value="interior">Nội thất</option>
+                        <option value="other">Khác</option>
+                      </select>
+                    )}
+                  </label>
+
+                  {post ? (
+                    <label className="content-field">
+                      <span className="content-field-head">
+                        <strong>Thời gian đọc</strong>
+                        {timeEdited && (
+                          <button
+                            type="button"
+                            className="content-inline-reset"
+                            onClick={() => {
+                              setTimeEdited(false);
+                              setCustomTime("");
+                            }}
+                          >
+                            Tự tính
+                          </button>
+                        )}
+                      </span>
+                      <input
+                        name="time"
+                        maxLength={40}
+                        value={effectiveTime}
+                        onChange={(event) => {
+                          setTimeEdited(true);
+                          setCustomTime(event.target.value);
+                        }}
+                      />
+                    </label>
+                  ) : (
+                    <label className="content-field">
+                      <span className="content-field-head">
+                        <strong>Loại công trình</strong>
+                      </span>
+                      <input
+                        name="type"
+                        maxLength={100}
+                        required
+                        placeholder="Nhà phố, Văn phòng & Showroom..."
+                        value={projectType}
+                        onChange={(event) => setProjectType(event.target.value)}
+                      />
+                      <div className="content-chips">
+                        {PROJECT_TYPE_PRESETS.map((preset) => (
+                          <button
+                            key={preset}
+                            type="button"
+                            className={projectType === preset ? "active" : ""}
+                            onClick={() => setProjectType(preset)}
+                          >
+                            {preset}
+                          </button>
+                        ))}
+                      </div>
+                    </label>
+                  )}
+
+                  <label className="content-field">
+                    <span className="content-field-head">
+                      <strong>Đường dẫn không dấu</strong>
+                      {!isEditing && slugEdited && (
+                        <button
+                          type="button"
+                          className="content-inline-reset"
+                          onClick={() => {
+                            setSlugEdited(false);
+                            setSlug(toVietnameseSlug(title));
+                          }}
+                        >
+                          Tạo từ tiêu đề
+                        </button>
+                      )}
+                    </span>
+                    <input
+                      name="slug"
+                      required
+                      maxLength={120}
+                      placeholder="tu-dong-tao-tu-tieu-de"
+                      value={slug}
+                      readOnly={isEditing}
+                      onChange={(event) => {
+                        setSlugEdited(true);
+                        setSlug(event.target.value);
+                      }}
+                    />
+                    <span className="content-slug-preview">
+                      /{post ? "news" : "projects"}/
+                      {slug || "duong-dan-bai-viet"}
+                    </span>
+                  </label>
+                </div>
+              </aside>
             </div>
-          ) : (
-            <fieldset className="full-width related-product-picker">
-              <legend>Sản phẩm liên quan</legend>
-              {products.map((product) => (
-                <label key={product.id}>
-                  <input
-                    type="checkbox"
-                    name="products"
-                    value={product.id}
-                    defaultChecked={document?.products?.includes(product.id)}
-                  />
-                  {product.name}
-                </label>
-              ))}
-            </fieldset>
           )}
         </div>
-        {error && (
-          <p className="form-error" role="alert">
-            {error}
-          </p>
-        )}
-        <div className="dialog-footer">
-          <span>Giữ nguyên đường dẫn của nội dung đã có.</span>
-          <button
-            className="button button-outline"
-            type="button"
-            onClick={onClose}
-          >
-            Hủy
-          </button>
-          <button className="button button-primary" disabled={busy}>
-            {busy ? "Đang lưu..." : "Lưu nội dung"}
-            <Icon name="check" size={16} />
-          </button>
+
+        <div className="content-editor-footer">
+          <div className="content-editor-footer-status">
+            {error ? (
+              <p className="form-error" role="alert">
+                {error}
+              </p>
+            ) : (
+              <span>
+                {isEditing
+                  ? "Đường dẫn cũ được giữ cố định để không hỏng liên kết."
+                  : "Đường dẫn tự tạo theo tiêu đề · Nhấn Ctrl + S để lưu nhanh."}
+              </span>
+            )}
+          </div>
+          <div className="content-editor-footer-actions">
+            <button
+              className="button button-outline"
+              type="button"
+              onClick={onClose}
+            >
+              Hủy
+            </button>
+            <button
+              className="button button-primary"
+              type="submit"
+              disabled={busy || uploading}
+            >
+              {busy
+                ? "Đang lưu..."
+                : status === "published"
+                  ? "Lưu & xuất bản"
+                  : "Lưu bản nháp"}
+              <Icon name="check" size={16} />
+            </button>
+          </div>
         </div>
       </form>
     </dialog>
