@@ -31,6 +31,8 @@ Thumbs.db
 Desktop.ini
 *.pem
 /docs/
+# Private security reference report
+/Dinh Tuan Duong _ Bao cao Bao Mat .pdf
 /.cache/
 /tmp/
 /temp/
