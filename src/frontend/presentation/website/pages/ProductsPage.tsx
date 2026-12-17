@@ -13,7 +13,7 @@ export default function ProductsPage() {
         <Breadcrumb items={[{ label: "Sản phẩm" }]} />
         <PageHeading
           eyebrow="BỘ SƯU TẬP THANH PHONG"
-          title="Một lựa chọn. Một không gian mới."
+          title="Lựa chọn giải pháp cho không gian mới"
           description="Khám phá những ý tưởng nhôm kính và tìm mẫu phù hợp với ngôi nhà của bạn."
         />
       </div>

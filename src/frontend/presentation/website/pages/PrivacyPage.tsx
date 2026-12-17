@@ -6,7 +6,7 @@ export default function PrivacyPage() {
       <Breadcrumb items={[{ label: "Thông tin & quyền riêng tư" }]} />
       <PageHeading
         eyebrow="THÔNG TIN & QUYỀN RIÊNG TƯ"
-        title="Cách thông tin của bạn được tiếp nhận."
+        title="Cách thông tin của bạn được tiếp nhận"
       />
       <div className="container legal-content">
         <h2>Thông tin khi yêu cầu tư vấn</h2>

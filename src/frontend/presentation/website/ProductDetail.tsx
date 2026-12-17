@@ -103,7 +103,7 @@ export default function ProductDetail({ id }: { id: string }) {
           </dl>
           <div className="detail-pricing">
             <span>BÁO GIÁ THEO CẤU HÌNH</span>
-            <h2>Cùng tìm phương án phù hợp.</h2>
+            <h2>Cùng tìm phương án phù hợp</h2>
             <p>
               Chi phí phụ thuộc kích thước, vật liệu, phụ kiện và điều kiện thi
               công.
@@ -125,7 +125,7 @@ export default function ProductDetail({ id }: { id: string }) {
         <div className="section-heading">
           <div>
             <span className="eyebrow">THÊM Ý TƯỞNG CHO NGÔI NHÀ</span>
-            <h2>Có thể bạn cũng thích.</h2>
+            <h2>Có thể bạn cũng thích</h2>
           </div>
           <Link href="/products" className="text-link">
             Xem bộ sưu tập <Icon name="arrow" size={16} />

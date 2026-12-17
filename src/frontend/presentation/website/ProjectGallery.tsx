@@ -12,7 +12,7 @@ export default function ProjectGallery() {
       <div className="category-tabs">
         {[
           ["all", "Tất cả không gian"],
-          ["villa", "Biệt thự"],
+          ["villa", "Mặt tiền & Showroom"],
           ["house", "Nhà phố"],
           ["interior", "Nội thất"],
         ].map(([id, label]) => (
@@ -46,9 +46,7 @@ export default function ProjectGallery() {
                   <Icon name="diagonal" />
                 </span>
               </div>
-              <span className="project-type">
-                {item.type} · Cảm hứng thiết kế
-              </span>
+              <span className="project-type">{item.type}</span>
               <h3>{item.title}</h3>
               <p>{item.description}</p>
             </Link>

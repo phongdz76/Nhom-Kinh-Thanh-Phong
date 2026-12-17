@@ -16,9 +16,12 @@ import {
 } from "docx";
 import {
   calculateEstimate,
+  estimateExcelFormulas,
+  estimateLineDisplay,
   formatMoney,
   formatVolume,
   paymentLabels,
+  safeExcelText,
   unitLabel,
   type Estimate,
 } from "@/domain/estimates";
@@ -82,12 +85,14 @@ export async function exportEstimateExcel(doc: Estimate) {
     };
     sheet.getRow(row).height = fontSize + 9;
   }
-  merged(1, doc.companyName, 15, true);
+  merged(1, safeExcelText(doc.companyName), 15, true);
   merged(
     2,
-    [doc.companyAddress, doc.companyPhone && `ĐT: ${doc.companyPhone}`]
-      .filter(Boolean)
-      .join(" · "),
+    safeExcelText(
+      [doc.companyAddress, doc.companyPhone && `ĐT: ${doc.companyPhone}`]
+        .filter(Boolean)
+        .join(" · "),
+    ),
     9,
   );
   sheet.getRow(2).height = doc.companyAddress.length > 80 ? 28 : 20;
@@ -126,30 +131,28 @@ export async function exportEstimateExcel(doc: Estimate) {
   calculation.lines.forEach((line, i) => {
     const r = i + 9;
     const row = sheet.getRow(r);
+    const { showWidth, showHeight, showQuantity } = estimateLineDisplay(line);
+    const formulas = estimateExcelFormulas(line, r);
     row.values = [
       i + 1,
-      line.description + (line.agreedAmount !== null ? " (giá chốt)" : ""),
-      line.width ? line.width / 1000 : null,
-      line.height ? line.height / 1000 : null,
-      line.quantity,
+      safeExcelText(
+        line.description + (line.agreedAmount !== null ? " (giá chốt)" : ""),
+      ),
+      showWidth ? line.width / 1000 : null,
+      showHeight ? line.height / 1000 : null,
+      showQuantity ? line.quantity : null,
       unitLabel[line.unit],
       null,
       line.unitPrice,
       null,
       line.agreedAmount,
     ];
-    const formula =
-      line.unit === "m2"
-        ? `C${r}*D${r}*E${r}`
-        : line.unit === "md"
-          ? `C${r}*E${r}`
-          : `E${r}`;
     sheet.getCell(`G${r}`).value =
       line.measurement === "manual"
         ? line.volume
-        : { formula, result: line.volume };
+        : { formula: formulas.volume, result: line.volume };
     sheet.getCell(`I${r}`).value = {
-      formula: `IF(ISNUMBER(J${r}),J${r},ROUND(G${r}*H${r},0))`,
+      formula: formulas.amount,
       result: line.amount,
     };
     ["C", "D"].forEach((c) => {
@@ -245,7 +248,7 @@ export async function exportEstimateExcel(doc: Estimate) {
     true,
   );
   sheet.getRow(end++).height = 32;
-  merged(end++, doc.signatory, 10, true);
+  merged(end++, safeExcelText(doc.signatory), 10, true);
   sheet.pageSetup.printArea = `A1:I${end}`;
   return Buffer.from(await workbook.xlsx.writeBuffer());
 }
@@ -311,12 +314,13 @@ export async function exportEstimateWord(doc: Estimate) {
     }),
   ];
   calculation.lines.forEach((line, i) => {
+    const { showWidth, showHeight, showQuantity } = estimateLineDisplay(line);
     const values = [
       String(i + 1),
       line.description + (line.agreedAmount !== null ? " (giá chốt)" : ""),
-      line.width ? formatMetres(line.width) : "—",
-      line.height ? formatMetres(line.height) : "—",
-      String(line.quantity),
+      showWidth ? formatMetres(line.width) : "—",
+      showHeight ? formatMetres(line.height) : "—",
+      showQuantity ? String(line.quantity) : "—",
       unitLabel[line.unit],
       formatVolume(line.volume),
       formatMoney(line.unitPrice),

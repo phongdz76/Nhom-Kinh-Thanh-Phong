@@ -46,9 +46,9 @@ export function ConsultationCTA() {
         <div>
           <span className="eyebrow">MỖI KHÔNG GIAN, MỘT GIẢI PHÁP</span>
           <h2>
-            Ý tưởng của bạn.
+            Ý tưởng của bạn
             <br />
-            Cùng Thanh Phong bắt đầu.
+            Cùng Thanh Phong bắt đầu
           </h2>
           <p className="cta-description">
             Chia sẻ nhu cầu để tìm phương án nhôm kính phù hợp với ngôi nhà.

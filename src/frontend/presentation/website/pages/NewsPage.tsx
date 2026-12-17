@@ -15,7 +15,7 @@ export default function NewsPage({ articles }: { articles: Article[] }) {
         <Breadcrumb items={[{ label: "Cẩm nang" }]} />
         <PageHeading
           eyebrow="GÓC KIẾN THỨC CHO NGÔI NHÀ"
-          title="Hiểu thêm để chọn phù hợp."
+          title="Hiểu thêm để chọn phù hợp"
           description="Những điều nên biết trước khi chọn cửa, trao đổi báo giá và chăm sóc nhôm kính."
         />
       </div>
@@ -36,7 +36,8 @@ export default function NewsPage({ articles }: { articles: Article[] }) {
                 />
               </div>
               <span className="journal-meta">
-                {article.category} <i /> {article.time}
+                <span>{article.category}</span>
+                <span>{article.time}</span>
               </span>
               <h2>{article.title}</h2>
               <p>{article.intro}</p>

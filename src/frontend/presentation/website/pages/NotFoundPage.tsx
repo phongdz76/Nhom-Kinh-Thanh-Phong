@@ -3,11 +3,11 @@ import Icon from "@/frontend/presentation/shared/Icon";
 export default function NotFound() {
   return (
     <div className="not-found container">
-      <span className="eyebrow">404 · CHƯA TÌM THẤY KHÔNG GIAN NÀY</span>
+      <span className="eyebrow">CHƯA TÌM THẤY KHÔNG GIAN NÀY</span>
       <h1>
         Có lẽ bạn đã mở
         <br />
-        nhầm một ô cửa.
+        nhầm một ô cửa
       </h1>
       <p>Trang bạn tìm chưa có hoặc đường dẫn đã thay đổi.</p>
       <Link href="/products" className="button button-primary">

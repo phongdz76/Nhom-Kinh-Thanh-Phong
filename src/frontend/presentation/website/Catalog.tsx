@@ -99,7 +99,7 @@ export default function Catalog() {
         <div className="catalog-result">
           <p>
             <strong>{result.total}</strong> mẫu sản phẩm{" "}
-            <span>· Hình ảnh tham khảo</span>
+            <span>(hình ảnh tham khảo)</span>
           </p>
           <select
             value={sort}

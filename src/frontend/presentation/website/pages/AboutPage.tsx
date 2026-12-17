@@ -13,8 +13,8 @@ export default function AboutPage() {
       <div className="page-top">
         <Breadcrumb items={[{ label: "Giới thiệu" }]} />
         <PageHeading
-          eyebrow="THANH PHONG · ALUMINUM & GLASS"
-          title="Từ những ô cửa, mở ra tổ ấm."
+          eyebrow="NHÔM KÍNH THANH PHONG"
+          title="Từ những ô cửa, mở ra tổ ấm"
           description="Một hướng nhìn về nhôm kính: hài hòa với kiến trúc, gần gũi với cách bạn sống."
         />
       </div>
@@ -26,7 +26,7 @@ export default function AboutPage() {
           priority
           sizes="100vw"
         />
-        <span>Ánh sáng. Đường nét. Không gian.</span>
+        <span>Ánh sáng, đường nét và không gian</span>
       </section>
       <AboutStory />
       <AboutProcess />

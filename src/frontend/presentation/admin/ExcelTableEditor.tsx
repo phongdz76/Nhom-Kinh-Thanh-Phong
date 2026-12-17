@@ -10,6 +10,7 @@ import { errorMessage } from "@/domain/errors";
 export default function ExcelTableEditor() {
   const [session, setSession] = useState<ExcelTableSession | null>(null);
   const committed = useRef(new Map<string, string>());
+  const invalidRef = useRef<Record<string, string>>({});
   const [fileName, setFileName] = useState("");
   const [sheetId, setSheetId] = useState(0);
   const [range, setRange] = useState("");
@@ -21,6 +22,26 @@ export default function ExcelTableEditor() {
   const [error, setError] = useState("");
   const [invalidCells, setInvalidCells] = useState<Record<string, string>>({});
   const [message, setMessage] = useState("");
+  const [readyDownload, setReadyDownload] = useState<{
+    url: string;
+    filename: string;
+  } | null>(null);
+  const downloadUrlRef = useRef<string | null>(null);
+  function clearDownload() {
+    if (downloadUrlRef.current) {
+      URL.revokeObjectURL(downloadUrlRef.current);
+      downloadUrlRef.current = null;
+    }
+    setReadyDownload(null);
+  }
+  useEffect(() => clearDownload, []);
+  function updateInvalid(
+    updater: (current: Record<string, string>) => Record<string, string>,
+  ) {
+    const next = updater(invalidRef.current);
+    invalidRef.current = next;
+    setInvalidCells(next);
+  }
   useEffect(() => {
     if (!dirty) return;
     const warn = (event: BeforeUnloadEvent) => {
@@ -50,6 +71,7 @@ export default function ExcelTableEditor() {
     setBusy(true);
     setError("");
     setMessage("");
+    clearDownload();
     try {
       if (!/\.xlsx$/i.test(file.name))
         throw new Error(
@@ -65,7 +87,7 @@ export default function ExcelTableEditor() {
       setRange(opened.sheets[0].range);
       setDirty(false);
       setFormulasStale(false);
-      setInvalidCells({});
+      updateInvalid(() => ({}));
       showTable(opened.sheets[0].id, opened.sheets[0].range, opened);
     } catch (err) {
       setError(errorMessage(err));
@@ -74,7 +96,7 @@ export default function ExcelTableEditor() {
     }
   }
   async function download() {
-    if (!session || Object.keys(invalidCells).length) return;
+    if (!session || Object.keys(invalidRef.current).length) return;
     setBusy(true);
     setError("");
     try {
@@ -84,11 +106,23 @@ export default function ExcelTableEditor() {
           type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
         }),
       );
+      const safeBase =
+        fileName
+          .replace(/\.xlsx$/i, "")
+          .replace(/[\\/:*?"<>|\u0000-\u001f]+/g, "-")
+          .trim() || "bang-excel";
+      const filename = `${safeBase}-da-chinh.xlsx`;
+      clearDownload();
+      downloadUrlRef.current = url;
+      setReadyDownload({ url, filename });
       const anchor = document.createElement("a");
       anchor.href = url;
-      anchor.download = `${fileName.replace(/\.xlsx$/i, "")}-da-chinh.xlsx`;
+      anchor.download = filename;
+      anchor.rel = "noopener";
+      anchor.style.display = "none";
+      document.body.appendChild(anchor);
       anchor.click();
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      anchor.remove();
       setDirty(false);
       setMessage(
         "Đã chuẩn bị file Excel. Mở bằng Excel để tính lại công thức và kiểm tra trước khi gửi khách.",
@@ -276,9 +310,9 @@ export default function ExcelTableEditor() {
                                 event.target.value ===
                                 (committed.current.get(key) ?? cell.text)
                               ) {
-                                setInvalidCells((current) => {
+                                updateInvalid((current) => {
                                   const next = { ...current };
-                                  delete next[`${sheetId}:${cell.address}`];
+                                  delete next[key];
                                   return next;
                                 });
                                 return;
@@ -292,16 +326,15 @@ export default function ExcelTableEditor() {
                                 committed.current.set(key, event.target.value);
                                 setDirty(true);
                                 setMessage("");
-                                setInvalidCells((current) => {
+                                updateInvalid((current) => {
                                   const next = { ...current };
-                                  delete next[`${sheetId}:${cell.address}`];
+                                  delete next[key];
                                   return next;
                                 });
                               } catch (err) {
-                                setInvalidCells((current) => ({
+                                updateInvalid((current) => ({
                                   ...current,
-                                  [`${sheetId}:${cell.address}`]:
-                                    errorMessage(err),
+                                  [key]: errorMessage(err),
                                 }));
                               }
                             }}
@@ -329,7 +362,17 @@ export default function ExcelTableEditor() {
       )}
       {message && (
         <p className="estimate-message" role="status">
-          {message}
+          <span>{message}</span>
+          {readyDownload && (
+            <a
+              href={readyDownload.url}
+              download={readyDownload.filename}
+              rel="noopener"
+              className="estimate-download-link"
+            >
+              Tải lại {readyDownload.filename}
+            </a>
+          )}
         </p>
       )}
     </section>

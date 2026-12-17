@@ -92,27 +92,18 @@ button:disabled {
   margin: 0 auto;
 }
 .section {
-  padding: 86px 0;
+  padding: clamp(42px, 3.6vw, 56px) 0;
 }
 .eyebrow {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 12px;
   font-size: 13px;
-  letter-spacing: 0.4px;
+  letter-spacing: 0.6px;
   font-weight: 600;
   color: var(--teal);
-  line-height: 1.5;
+  line-height: 1.45;
   text-transform: uppercase;
-}
-.eyebrow::before {
-  content: "";
-  display: inline-block;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: currentColor;
-  opacity: 0.85;
 }
 .button {
   display: inline-flex;
@@ -479,8 +470,9 @@ button:disabled {
 }
 .hero-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
-  min-height: clamp(500px, 32vw, 640px);
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+  gap: clamp(20px, 2.6vw, 44px);
+  min-height: clamp(460px, 34vw, 580px);
 }
 .hero-copy {
   background: #f6f7f2;
@@ -490,18 +482,17 @@ button:disabled {
   overflow: hidden;
 }
 .hero-copy-inner {
-  padding: clamp(32px, 2.5vw, 48px) clamp(24px, 3vw, 72px)
-    clamp(32px, 2.5vw, 48px) 0;
+  padding: clamp(28px, 2.4vw, 44px) 0;
   width: 100%;
   position: relative;
   z-index: 1;
 }
 .hero h1 {
-  font-size: clamp(42px, 3.5vw, 80px);
+  font-size: clamp(40px, 3.5vw, 72px);
   font-weight: 500;
-  line-height: 1.15;
-  letter-spacing: -2.8px;
-  margin: 24px 0 20px;
+  line-height: 1.12;
+  letter-spacing: -2.2px;
+  margin: 16px 0 16px;
 }
 .hero h1 span {
   color: #668681;
@@ -510,14 +501,14 @@ button:disabled {
 .hero-copy p {
   font-size: 13px;
   color: #778079;
-  line-height: 1.9;
-  max-width: 445px;
+  line-height: 1.65;
+  max-width: 460px;
 }
 .hero-buttons {
   display: flex;
   align-items: center;
-  gap: 26px;
-  margin: 24px 0 28px;
+  gap: 24px;
+  margin: 22px 0 24px;
 }
 .hero-secondary {
   display: inline-flex;
@@ -535,8 +526,8 @@ button:disabled {
   align-items: center;
   gap: 14px;
   border-top: 1px solid #dde3db;
-  padding-top: 20px;
-  max-width: 390px;
+  padding-top: 16px;
+  max-width: 460px;
 }
 .hero-foot-symbol {
   color: var(--teal);
@@ -633,7 +624,7 @@ button:disabled {
 .benefit-grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  padding: 29px 0;
+  padding: 20px 0;
 }
 .benefit {
   display: flex;
@@ -662,8 +653,8 @@ button:disabled {
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
-  gap: 30px;
-  margin-bottom: 32px;
+  gap: 24px;
+  margin-bottom: 24px;
 }
 .section-heading h2,
 .about-copy h2,
@@ -671,8 +662,8 @@ button:disabled {
   font-weight: 500;
   font-size: clamp(29px, 2.7vw, 39px);
   letter-spacing: -1.25px;
-  line-height: 1.25;
-  margin-top: 12px;
+  line-height: 1.22;
+  margin-top: 10px;
 }
 .heading-aside {
   padding-bottom: 2px;
@@ -680,8 +671,8 @@ button:disabled {
 .heading-aside p {
   color: var(--muted);
   font-size: 11px;
-  line-height: 1.9;
-  margin-bottom: 17px;
+  line-height: 1.65;
+  margin-bottom: 10px;
 }
 .heading-description {
   color: var(--muted);
@@ -691,7 +682,7 @@ button:disabled {
   display: flex;
   align-items: center;
   gap: 9px;
-  margin: 28px 0;
+  margin: 18px 0 22px;
   flex-wrap: wrap;
 }
 .category-tabs button {
@@ -831,13 +822,12 @@ button:disabled {
   justify-content: flex-end;
 }
 .about-section {
-  padding-top: 33px;
-  padding-bottom: 96px;
+  padding: clamp(42px, 3.6vw, 56px) 0;
 }
 .about-grid {
   display: grid;
   grid-template-columns: 1.05fr 1fr;
-  gap: 110px;
+  gap: clamp(36px, 5vw, 72px);
   align-items: center;
 }
 .about-collage {
@@ -889,13 +879,13 @@ button:disabled {
 .about-copy > p {
   color: #818882;
   font-size: 12px;
-  margin-top: 20px;
-  line-height: 1.95;
+  margin-top: 14px;
+  line-height: 1.7;
 }
 .about-points {
   display: grid;
   gap: 10px;
-  margin: 22px 0 29px;
+  margin: 16px 0 22px;
 }
 .about-points > span {
   display: flex;
@@ -966,7 +956,6 @@ button:disabled {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 20px;
-  margin-top: 38px;
 }
 .process-card {
   background: white;
@@ -1088,25 +1077,25 @@ button:disabled {
   gap: 10px;
   color: var(--teal);
   font-size: 8px;
-  margin: 19px 0 10px;
+  margin: 14px 0 8px;
 }
 .journal-card h3,
 .journal-card h2 {
   font-size: 17px;
-  line-height: 1.55;
+  line-height: 1.5;
   font-weight: 450;
   letter-spacing: -0.3px;
 }
 .journal-card > p {
   font-size: 11px;
   color: var(--muted);
-  margin-top: 15px;
+  margin-top: 10px;
 }
 .journal-card .journal-read {
   font-size: 10px;
   color: #52625a;
   gap: 13px;
-  margin-top: 15px;
+  margin-top: 10px;
 }
 .consultation-cta {
   background: #e9efea;
@@ -1118,7 +1107,7 @@ button:disabled {
   align-items: center;
   justify-content: space-between;
   gap: 25px;
-  padding: 60px 0;
+  padding: 44px 0;
   position: relative;
   z-index: 0;
 }
@@ -1129,15 +1118,15 @@ button:disabled {
 }
 .cta-inner h2 {
   font-size: 34px;
-  line-height: 1.3;
+  line-height: 1.25;
   font-weight: 450;
   letter-spacing: -1px;
-  margin-top: 13px;
+  margin-top: 10px;
 }
 .cta-inner p {
   color: #7c8a7e;
   font-size: 11px;
-  margin-top: 17px;
+  margin-top: 12px;
 }
 .cta-drawing {
   position: absolute;
@@ -3642,7 +3631,7 @@ textarea::placeholder {
 }
 @media (max-width: 760px) {
   .section {
-    padding: 58px 0;
+    padding: 36px 0;
   }
   .header-inner {
     height: 74px;
@@ -5115,6 +5104,279 @@ textarea::placeholder {
   }
 }
 
+/* Unified public spacing and typography: bold and regular body text share one size. */
+:root {
+  --text-body: 16px;
+}
+.section,
+.about-section {
+  padding: 36px 0;
+}
+.section + .section {
+  padding-top: 32px;
+}
+.hero-layout {
+  min-height: clamp(420px, 32vw, 520px);
+}
+.hero-copy-inner {
+  padding: 24px 0;
+}
+.hero h1 {
+  margin: 12px 0 14px;
+}
+.hero-buttons {
+  margin: 18px 0 20px;
+}
+.hero-foot {
+  padding-top: 14px;
+}
+.benefit-grid {
+  padding: 18px 0;
+}
+.section-heading {
+  margin-bottom: 20px;
+}
+.category-tabs {
+  margin: 14px 0 18px;
+}
+.process-grid {
+  margin-top: 0;
+}
+.about-copy > p {
+  margin-top: 12px;
+}
+.about-points {
+  margin: 14px 0 18px;
+}
+.project-type {
+  margin: 12px 0 6px;
+}
+.journal-card > span {
+  gap: 12px;
+  margin: 12px 0 6px;
+}
+.journal-card .journal-read {
+  margin-top: 8px;
+}
+.cta-inner {
+  padding: 36px 0;
+}
+.cta-inner p {
+  margin-top: 10px;
+}
+
+/* Regular text and bold text share --text-body across every public page. */
+.hero-copy p,
+.hero-foot div > span,
+.benefit span,
+.heading-aside p,
+.heading-description,
+.product-content > p,
+.product-bottom > span,
+.about-copy > p,
+.about-points > span,
+.process-card p,
+.process-step p,
+.journal-card > p,
+.journal-card > .journal-meta,
+.journal-card .journal-read,
+.cta-inner p,
+.cta-inner .cta-description,
+.page-heading p,
+.breadcrumb,
+.catalog-categories > button,
+.catalog-categories small,
+.catalog-toolbar input,
+.opening-filter select,
+.catalog-result,
+.catalog-result p > span,
+.catalog-result > select,
+.catalog-page-summary,
+.catalog-pagination-page,
+.catalog-pagination-control,
+.sidebar-help p,
+.empty-state p,
+.detail-subtitle,
+.detail-copy > p:not(.detail-subtitle),
+.detail-pricing p,
+.detail-note,
+.specification-list dt,
+.specification-list dd,
+.project-detail-text > div > p,
+.project-product-links a,
+.light-projects .project-card > p,
+.inline-notice,
+.about-story-lead,
+.about-story-description,
+.about-story-value p,
+.about-process-header p,
+.about-process-body p,
+.about-process-note p,
+.about-process-outcome span,
+.contact-copy > p,
+.contact-methods p,
+.contact-methods a,
+.contact-map-info p,
+.form-title p,
+.consultation-form label,
+.consultation-form .form-grid input:not([type="checkbox"]):not([type="radio"]),
+.consultation-form .form-grid select,
+.consultation-form .form-grid textarea,
+.consent-field span,
+.form-success p,
+.article-intro,
+.article-body p,
+.not-found p,
+.category-tabs button,
+.footer-grid > div > p,
+.footer-brand > p,
+.footer-grid > div > a:not(.footer-contact),
+.footer-caption,
+.footer-contact-item,
+.footer-fallback-text,
+.footer-copyright {
+  font-size: var(--text-body);
+  font-weight: 400;
+  line-height: 1.6;
+}
+.hero-foot strong,
+.benefit strong,
+.product-content h3,
+.catalog-grid .product-content h3,
+.catalog-sidebar h2,
+.catalog-categories > button.active,
+.catalog-result strong,
+.catalog-page-summary strong,
+.sidebar-help h3,
+.sidebar-help .text-link,
+.section-heading .text-link,
+.text-link,
+.hero-secondary,
+.empty-state h3,
+.specification-list dt,
+.project-card h3,
+.project-detail-text h3,
+.process-card h3,
+.process-step h3,
+.journal-card h3,
+.journal-card h2,
+.about-story-value h3,
+.about-process-body h3,
+.contact-methods h3,
+.footer-grid h3,
+.footer-grid .footer-contact {
+  font-size: var(--text-body);
+  font-weight: 600;
+  line-height: 1.5;
+}
+.catalog-layout {
+  grid-template-columns: 260px minmax(0, 1fr);
+  gap: 36px;
+}
+.catalog-sidebar h2 {
+  padding-bottom: 14px;
+}
+.catalog-categories > button {
+  padding: 11px 12px;
+}
+.sidebar-help {
+  padding: 20px 18px;
+  margin-top: 24px;
+}
+.sidebar-help h3 {
+  margin: 10px 0 8px;
+}
+.sidebar-help p {
+  margin-bottom: 14px;
+}
+.footer-grid {
+  grid-template-columns: 1.4fr 0.78fr 0.78fr 1.24fr;
+  gap: clamp(24px, 3vw, 40px);
+  padding: 36px 0 30px;
+  align-items: start;
+}
+.footer-brand-col {
+  min-width: 0;
+}
+.footer-brand > p {
+  margin: 12px 0 0;
+  color: #b1bfae;
+}
+.footer-caption {
+  display: block;
+  letter-spacing: 0;
+}
+.footer-grid h3 {
+  margin-bottom: 14px;
+}
+.footer-grid > div > a:not(.footer-contact) {
+  margin-bottom: 8px;
+}
+.footer-contact-list {
+  gap: 8px;
+  margin-top: 12px;
+}
+.footer-contact-item {
+  align-items: flex-start;
+  overflow-wrap: anywhere;
+}
+.footer-contact-item > svg:first-child {
+  width: 17px;
+  height: 17px;
+  margin-top: 4px;
+}
+.footer-contact-item .map-arrow {
+  margin-top: 6px;
+}
+.footer-grid .footer-contact {
+  margin-top: 14px;
+}
+.footer-copyright {
+  padding: 14px 0;
+}
+@media (max-width: 1100px) {
+  .footer-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 28px;
+    padding: 32px 0 26px;
+  }
+}
+@media (max-width: 760px) {
+  :root {
+    --text-body: 15px;
+  }
+  .section,
+  .about-section {
+    padding: 28px 0;
+  }
+  .section + .section {
+    padding-top: 24px;
+  }
+  .hero-copy-inner {
+    padding: 24px 0 20px;
+  }
+  .section-heading {
+    margin-bottom: 16px;
+  }
+  .process-grid {
+    margin-top: 0;
+  }
+  .cta-inner {
+    padding: 30px 0;
+  }
+  .footer-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 22px;
+    padding: 28px 0 24px;
+  }
+  .catalog-layout {
+    display: block;
+  }
+  .footer-copyright {
+    padding: 12px 0;
+  }
+}
+
 /* Private quotation workspace and A4 documents. */
 .estimate-workspace {
   display: grid;
@@ -5155,11 +5417,35 @@ textarea::placeholder {
   gap: 8px;
 }
 .estimate-message {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 14px;
   padding: 12px 16px;
   border-radius: 5px;
   background: var(--mint);
   color: #385d4b;
-  font-size: 12px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.estimate-download-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 6px 12px;
+  border: 1px solid #8eb19f;
+  border-radius: 4px;
+  background: white;
+  color: var(--navy);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.estimate-download-link:hover {
+  border-color: var(--teal);
+  color: var(--teal);
 }
 .estimate-editor {
   padding: 24px;
@@ -5533,26 +5819,164 @@ textarea::placeholder {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
+@media (max-width: 760px) {
+  .estimate-editor label {
+    font-size: 13px;
+  }
+  .estimate-editor input:not([type="checkbox"]),
+  .estimate-editor select,
+  .estimate-editor textarea,
+  .excel-table-controls input,
+  .excel-table-controls select,
+  .excel-customer-table textarea {
+    font-size: 16px;
+    min-height: 44px;
+  }
+  .estimate-actions .button {
+    min-height: 44px;
+    padding: 10px 14px;
+    font-size: 14px;
+  }
+  .estimate-line-result {
+    font-size: 13px;
+    gap: 8px 18px;
+  }
+  .estimate-editor .estimate-agreed-toggle {
+    font-size: 13px;
+    min-height: 36px;
+  }
+  .estimate-agreed-toggle input {
+    width: 20px;
+    height: 20px;
+  }
+  .estimate-agreed p {
+    font-size: 12px;
+    line-height: 1.5;
+  }
+  .estimate-summary p {
+    font-size: 14px;
+  }
+  .estimate-intro p,
+  .estimate-saved > p,
+  .estimate-audit > p,
+  .field-help {
+    font-size: 13px;
+    line-height: 1.65;
+  }
+}
 @media (max-width: 600px) {
   .estimate-editor,
   .estimate-intro,
   .estimate-saved,
-  .estimate-audit {
+  .estimate-audit,
+  .excel-table-editor {
     padding: 16px;
+  }
+  .estimate-intro {
+    gap: 14px;
+  }
+  .estimate-intro .estimate-actions {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .estimate-save-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .estimate-save-actions > button:first-child {
+    grid-column: 1 / -1;
+  }
+  .estimate-save-actions > .text-link {
+    grid-column: 1 / -1;
+    justify-content: center;
+    min-height: 44px;
+  }
+  .estimate-actions .button {
+    width: 100%;
+    justify-content: center;
+    white-space: normal;
+    text-align: center;
+  }
+  .estimate-editor .form-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
   }
   .estimate-line-fields {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
   }
   .estimate-line-result p:last-child {
     margin-left: 0;
     width: 100%;
+    font-size: 15px;
+  }
+  .estimate-agreed > label {
+    max-width: none;
+    width: 100%;
+  }
+  .estimate-summary {
+    padding: 14px;
+    margin: 18px 0;
   }
   .estimate-summary .estimate-total {
-    font-size: 13px;
+    font-size: 16px;
+  }
+  .estimate-preview-scroll {
+    padding: 12px;
+    -webkit-overflow-scrolling: touch;
   }
   .estimate-print-root {
     overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
     padding: 12px;
+  }
+  .estimate-print-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+  .estimate-print-toolbar p {
+    max-width: none;
+    text-align: center;
+  }
+  .estimate-print-toolbar .button {
+    width: 100%;
+    min-height: 44px;
+    justify-content: center;
+    font-size: 14px;
+  }
+  .excel-table-controls {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+  .excel-table-controls label {
+    flex: none;
+    width: 100%;
+  }
+  .excel-table-controls .button {
+    width: 100%;
+    min-height: 44px;
+    justify-content: center;
+    font-size: 14px;
+  }
+  .excel-table-scroll {
+    max-height: 60dvh;
+    -webkit-overflow-scrolling: touch;
+  }
+  .estimate-download-link {
+    width: 100%;
+    justify-content: center;
+  }
+}
+@media (max-width: 380px) {
+  .estimate-intro .estimate-actions,
+  .estimate-save-actions,
+  .estimate-line-fields {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 

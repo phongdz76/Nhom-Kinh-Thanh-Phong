@@ -100,7 +100,7 @@ export default function ConsultationForm() {
           <Icon name="check" size={30} />
         </span>
         <span className="eyebrow">ĐÃ TIẾP NHẬN YÊU CẦU</span>
-        <h2>Cảm ơn bạn đã chia sẻ.</h2>
+        <h2>Cảm ơn bạn đã chia sẻ</h2>
         <p>
           Mã yêu cầu: <strong>{success}</strong>
         </p>
@@ -129,7 +129,7 @@ export default function ConsultationForm() {
     <form className="consultation-form" onSubmit={submit}>
       <div className="form-title">
         <span className="eyebrow">CHIA SẺ NHU CẦU CỦA BẠN</span>
-        <h2>Bắt đầu từ một cuộc trao đổi.</h2>
+        <h2>Bắt đầu từ một cuộc trao đổi</h2>
         <p>Điền thông tin bên dưới để người phụ trách tư vấn cho bạn.</p>
       </div>
       <div className="form-grid">

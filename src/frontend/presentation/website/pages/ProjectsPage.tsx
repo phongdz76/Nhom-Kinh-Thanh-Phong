@@ -12,7 +12,7 @@ export default function ProjectsPage() {
         <Breadcrumb items={[{ label: "Công trình & cảm hứng" }]} />
         <PageHeading
           eyebrow="CẢM HỨNG KIẾN TRÚC"
-          title="Hình dung không gian của bạn."
+          title="Hình dung không gian của bạn"
           description="Khám phá cách nhôm kính kết nối kiến trúc, ánh sáng và cuộc sống."
         />
       </div>

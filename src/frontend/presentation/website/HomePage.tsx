@@ -32,16 +32,15 @@ export default function HomePage() {
         <div className="container hero-layout">
           <div className="hero-copy">
             <div className="hero-copy-inner">
-              <span className="eyebrow">THANH PHONG · ALUMINUM & GLASS</span>
+              <span className="eyebrow">NHÔM KÍNH THANH PHONG</span>
               <h1>
-                Mở tầm nhìn.
+                Mở tầm nhìn
                 <br />
-                Chạm <span>không gian.</span>
+                Chạm <span>không gian</span>
               </h1>
               <p>
-                Những đường nhôm tinh gọn. Những mảng kính đón sáng.
-                <br className="desktop-break" /> Cùng kiến tạo không gian sống
-                theo cách của bạn.
+                Khung nhôm thanh mảnh, mảng kính đón sáng, đồng hành cùng bạn
+                hoàn thiện không gian sống bền đẹp.
               </p>
               <div className="hero-buttons">
                 <Link href="/products" className="button button-primary">
@@ -56,12 +55,11 @@ export default function HomePage() {
                   <Icon name="window" size={25} />
                 </span>
                 <div>
-                  <strong>Đẹp từ đường nét. Hợp từng nhu cầu.</strong>
-                  <span>Cửa nhôm · Vách kính · Lan can · Mái kính</span>
+                  <strong>Gia công sắc nét, phù hợp từng công trình</strong>
+                  <span>Cửa nhôm, vách kính, lan can và mái kính</span>
                 </div>
               </div>
             </div>
-            <span className="hero-lines" aria-hidden="true" />
           </div>
           <div className="hero-visual">
             <Image
@@ -106,9 +104,9 @@ export default function HomePage() {
             <div>
               <span className="eyebrow">GIẢI PHÁP NHÔM KÍNH</span>
               <h2>
-                Tinh gọn đường nét.
+                Tinh gọn đường nét
                 <br />
-                Trọn vẹn không gian.
+                Trọn vẹn không gian
               </h2>
             </div>
             <div className="heading-aside">
@@ -172,7 +170,7 @@ export default function HomePage() {
               <strong>
                 Góc nhìn mới
                 <br />
-                cho tổ ấm.
+                cho tổ ấm
               </strong>
             </div>
           </div>
@@ -181,7 +179,7 @@ export default function HomePage() {
             <h2>
               Mỗi ô cửa mở ra
               <br />
-              một cách sống.
+              một cách sống
             </h2>
             <p>
               Không chỉ là phần ngăn chia, cửa và kính còn kết nối ánh sáng,
@@ -215,7 +213,7 @@ export default function HomePage() {
               <h2>
                 Nhôm kính trong
                 <br />
-                những không gian sống.
+                những không gian sống
               </h2>
             </div>
             <div className="heading-aside">
@@ -247,9 +245,7 @@ export default function HomePage() {
                     <Icon name="diagonal" />
                   </span>
                 </div>
-                <span className="project-type">
-                  {project.type} · Ý tưởng ứng dụng
-                </span>
+                <span className="project-type">{project.type}</span>
                 <h3>{project.title}</h3>
               </Link>
             ))}
@@ -261,7 +257,7 @@ export default function HomePage() {
           <div className="section-heading">
             <div>
               <span className="eyebrow">TỪ Ý TƯỞNG ĐẾN KHÔNG GIAN</span>
-              <h2>Cùng bạn qua từng bước.</h2>
+              <h2>Cùng bạn qua từng bước</h2>
             </div>
             <p className="heading-description">
               Một quy trình trao đổi rõ ràng để mỗi lựa chọn
@@ -288,14 +284,14 @@ export default function HomePage() {
           <div className="section-heading">
             <div>
               <span className="eyebrow">CẨM NANG CHO NGÔI NHÀ</span>
-              <h2>Hiểu thêm, chọn đúng.</h2>
+              <h2>Hiểu thêm, chọn đúng</h2>
             </div>
             <Link href="/news" className="text-link">
               Góc kiến thức <Icon name="arrow" size={17} />
             </Link>
           </div>
           <div className="journal-grid">
-            {articles.map((article) => (
+            {articles.slice(0, 3).map((article) => (
               <Link
                 href={`/news/${article.slug}`}
                 key={article.slug}
@@ -310,7 +306,8 @@ export default function HomePage() {
                   />
                 </div>
                 <span className="journal-meta">
-                  {article.category} <i /> {article.time}
+                  <span>{article.category}</span>
+                  <span>{article.time}</span>
                 </span>
                 <h3>{article.title}</h3>
                 <span className="journal-read">

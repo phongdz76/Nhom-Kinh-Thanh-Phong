@@ -176,6 +176,123 @@ try {
       );
     }
     console.log("Database initialization complete.");
+  } else if (action === "sync-catalog") {
+    const { categories, initialProducts, articles, projects } =
+      await import("@/backend/infrastructure/payload/seeds/demo");
+    const savedCategories: Record<string, string> = {};
+    for (const [index, category] of categories
+      .filter((item) => item.id !== "all")
+      .entries()) {
+      const current = (
+        await payload.find({
+          collection: "categories",
+          where: { key: { equals: category.id } },
+          limit: 1,
+        })
+      ).docs[0];
+      const saved =
+        current ||
+        (await payload.create({
+          collection: "categories",
+          data: {
+            key: category.id,
+            name: category.name,
+            icon: category.icon,
+            sortOrder: index,
+            isActive: true,
+          },
+        }));
+      savedCategories[category.id] = String(saved.id);
+    }
+    const productIds: Record<string, string> = {};
+    for (const product of initialProducts) {
+      const current = (
+        await payload.find({
+          collection: "products",
+          where: { publicId: { equals: product.id } },
+          limit: 1,
+        })
+      ).docs[0];
+      const { id, status, images, ...fields } = product;
+      const data = {
+        ...fields,
+        publicId: id,
+        category: savedCategories[product.category],
+        images: images.map((url) => ({ url })),
+        _status: status,
+      };
+      const saved = current
+        ? await payload.update({
+            collection: "products",
+            id: current.id,
+            data,
+            overrideAccess: true,
+          })
+        : await payload.create({
+            collection: "products",
+            data,
+            overrideAccess: true,
+          });
+      productIds[id] = String(saved.id);
+    }
+    for (const article of articles) {
+      const current = (
+        await payload.find({
+          collection: "posts",
+          where: { slug: { equals: article.slug } },
+          limit: 1,
+        })
+      ).docs[0];
+      const data = { ...article, _status: "published" as const };
+      if (current) {
+        await payload.update({
+          collection: "posts",
+          id: current.id,
+          data,
+          overrideAccess: true,
+        });
+      } else {
+        await payload.create({
+          collection: "posts",
+          data,
+          overrideAccess: true,
+        });
+      }
+    }
+    for (const project of projects) {
+      const current = (
+        await payload.find({
+          collection: "projects",
+          where: { slug: { equals: project.id } },
+          limit: 1,
+        })
+      ).docs[0];
+      const { id, products: related, ...fields } = project;
+      const data = {
+        ...fields,
+        slug: id,
+        products: related.map((key) => productIds[key]).filter(Boolean),
+        images: [{ url: project.image }],
+        _status: "published" as const,
+      };
+      if (current) {
+        await payload.update({
+          collection: "projects",
+          id: current.id,
+          data,
+          overrideAccess: true,
+        });
+      } else {
+        await payload.create({
+          collection: "projects",
+          data,
+          overrideAccess: true,
+        });
+      }
+    }
+    console.log(
+      `Synced ${initialProducts.length} products, ${projects.length} projects, and ${articles.length} articles without touching settings or leads.`,
+    );
   } else throw new Error("Unknown database command.");
 } finally {
   await payload.destroy();

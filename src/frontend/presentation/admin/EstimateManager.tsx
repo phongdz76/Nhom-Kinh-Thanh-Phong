@@ -30,6 +30,7 @@ export default function EstimateManager() {
     busy,
     error,
     message,
+    readyDownload,
     preview,
     setPreview,
     source,
@@ -52,6 +53,8 @@ export default function EstimateManager() {
     max: number,
     step = 1,
     disabled = false,
+    min = 0,
+    required = false,
   ) {
     return (
       <label>
@@ -59,24 +62,22 @@ export default function EstimateManager() {
         <input
           type="number"
           aria-label={`${label} hạng mục ${draft.lines.indexOf(line) + 1}`}
-          min={0}
+          min={min}
           max={max}
           step={step}
+          required={required}
           value={line[name] || ""}
           disabled={disabled}
-          onChange={(event) =>
+          onChange={(event) => {
+            const raw = Number(event.target.value) || 0;
+            const clamped = Math.max(0, Math.min(max, raw));
             changeLine(line.id, {
               [name]:
                 step === 1
-                  ? Math.trunc(
-                      Math.max(
-                        0,
-                        Math.min(max, Number(event.target.value) || 0),
-                      ),
-                    )
-                  : Math.max(0, Math.min(max, Number(event.target.value) || 0)),
-            })
-          }
+                  ? Math.trunc(clamped)
+                  : Math.round(clamped * 1e6) / 1e6,
+            });
+          }}
         />
       </label>
     );
@@ -117,7 +118,17 @@ export default function EstimateManager() {
       )}
       {message && (
         <p className="estimate-message" role="status">
-          {message}
+          <span>{message}</span>
+          {readyDownload && (
+            <a
+              href={readyDownload.url}
+              download={readyDownload.filename}
+              rel="noopener"
+              className="estimate-download-link"
+            >
+              Tải lại {readyDownload.filename}
+            </a>
+          )}
         </p>
       )}
       <form
@@ -271,6 +282,9 @@ export default function EstimateManager() {
                       "Khối lượng",
                       1_000_000,
                       0.000001,
+                      false,
+                      0.000001,
+                      true,
                     )
                   ) : (
                     <>
@@ -290,7 +304,16 @@ export default function EstimateManager() {
                           onChange={(height) => changeLine(line.id, { height })}
                         />
                       )}
-                      {numberField(line, "quantity", "Số lượng", 1000)}
+                      {numberField(
+                        line,
+                        "quantity",
+                        "Số lượng",
+                        1000,
+                        1,
+                        false,
+                        1,
+                        true,
+                      )}
                     </>
                   )}
                   {numberField(line, "unitPrice", "Đơn giá (đ)", 100_000_000)}
@@ -449,6 +472,13 @@ export default function EstimateManager() {
                 <small>{formatMoney(calculation.paymentAmounts[index])}đ</small>
               </label>
             ))}
+            {draft.payments.reduce((sum, v) => sum + v, 0) !== 100 && (
+              <p className="form-error full-width" role="alert">
+                Tổng 3 đợt thanh toán hiện là{" "}
+                {draft.payments.reduce((sum, v) => sum + v, 0)}% (cần đúng
+                100%).
+              </p>
+            )}
             <label className="full-width">
               Ghi chú
               <textarea
