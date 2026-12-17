@@ -11,16 +11,16 @@ import { catalogProducts } from "../fixtures/catalog";
 const filters = readCatalogFilters({}, ["doors", "windows"]);
 
 test("catalog pages cover empty, exact and partial page boundaries", () => {
-  for (const total of [0, 1, 12, 13, 25]) {
+  for (const total of [0, 1, 10, 11, 25]) {
     const products = catalogProducts(total);
     const first = selectCatalogPage(products, filters);
     assert.equal(first.total, total);
     assert.equal(first.items.length, Math.min(total, CATALOG_PAGE_SIZE));
     assert.equal(first.start, total ? 1 : 0);
-    assert.equal(first.end, Math.min(total, 12));
-    assert.equal(first.totalPages, Math.ceil(total / 12));
+    assert.equal(first.end, Math.min(total, CATALOG_PAGE_SIZE));
+    assert.equal(first.totalPages, Math.ceil(total / CATALOG_PAGE_SIZE));
     const last = selectCatalogPage(products, { ...filters, page: 999 });
-    assert.equal(last.page, Math.max(1, Math.ceil(total / 12)));
+    assert.equal(last.page, Math.max(1, Math.ceil(total / CATALOG_PAGE_SIZE)));
     assert.equal(last.end, total);
   }
 });
@@ -52,9 +52,9 @@ test("catalog filters and sorting run before pagination with Vietnamese search",
     page: 2,
   });
   assert.equal(result.total, 25);
-  assert.equal(result.start, 13);
-  assert.equal(result.end, 24);
-  assert.equal(result.items[0].id, "PAGE-013");
+  assert.equal(result.start, 11);
+  assert.equal(result.end, 20);
+  assert.equal(result.items[0].id, "PAGE-011");
   const combined = selectCatalogPage(products, {
     ...filters,
     category: "doors",
@@ -102,7 +102,7 @@ test("stable sorting survives source reorder and decreasing result counts", () =
     selectCatalogPage(products, filters).items,
     selectCatalogPage([...products].reverse(), filters).items,
   );
-  const smaller = selectCatalogPage(products.slice(0, 12), {
+  const smaller = selectCatalogPage(products.slice(0, 10), {
     ...filters,
     page: 3,
   });
