@@ -45,13 +45,12 @@ export default function ProductDetail({ id }: { id: string }) {
           <div className="detail-main-image">
             <Image
               src={image}
-              alt={`Ảnh minh họa ${product.name}`}
+              alt={product.name}
               fill
               priority
               sizes="(max-width: 760px) 100vw, 55vw"
               unoptimized={image.startsWith("data:")}
             />
-            <span className="image-tag">Hình ảnh tham khảo</span>
           </div>
           <div className="detail-thumbnails">
             {gallery.map((src, index) => (
@@ -117,7 +116,8 @@ export default function ProductDetail({ id }: { id: string }) {
           </Link>
           <div className="detail-note">
             <Icon name="ruler" size={19} />
-            Mẫu minh họa. Cấu hình cần được xác nhận trước khi thi công.
+            Cấu hình và kích thước được khảo sát, xác nhận trực tiếp trước khi
+            thi công
           </div>
         </div>
       </section>

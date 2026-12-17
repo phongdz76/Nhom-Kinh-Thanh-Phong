@@ -26,7 +26,9 @@ function Editor({
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [image, setImage] = useState(
-    document?.image || products[0]?.image || "/images/hero-house.jpg",
+    document?.image ||
+      products[0]?.image ||
+      "/images/real/cua-di-nhom-xingfa-4-canh.webp",
   );
   const [sections, setSections] = useState(
     document?.sections || [{ title: "", text: "" }],

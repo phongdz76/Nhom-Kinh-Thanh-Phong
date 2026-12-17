@@ -77,8 +77,8 @@ export default function ContactContent() {
           </div>
           <div className="contact-image">
             <img
-              src="/images/sliding-door.jpg"
-              alt="Không gian sống minh họa với cửa kính đón sáng"
+              src="/images/real/mat-tien-kinh-showroom.webp"
+              alt="Mặt tiền kính showroom và văn phòng thi công thực tế"
             />
             <span>Mỗi góc nhà, một câu chuyện riêng</span>
           </div>

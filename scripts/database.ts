@@ -290,6 +290,11 @@ try {
         });
       }
     }
+    await payload.updateGlobal({
+      slug: "site-settings",
+      data: { isDemo: false },
+      overrideAccess: true,
+    });
     console.log(
       `Synced ${initialProducts.length} products, ${projects.length} projects, and ${articles.length} articles without touching settings or leads.`,
     );

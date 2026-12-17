@@ -12,12 +12,11 @@ export default function ProductCard({ product }: { product: Product }) {
       >
         <Image
           src={product.image}
-          alt={`Ảnh minh họa ${product.name.toLowerCase()}`}
+          alt={product.name}
           fill
           sizes="(max-width: 600px) 100vw, (max-width: 1000px) 50vw, 25vw"
           unoptimized={product.image.startsWith("data:")}
         />
-        <span className="image-tag">{product.tag || "Mẫu tham khảo"}</span>
         <span className="card-open">
           <Icon name="diagonal" size={20} />
         </span>
