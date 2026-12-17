@@ -11,8 +11,11 @@ import {
 import ProductCard from "@/frontend/presentation/website/ProductCard";
 import Icon from "@/frontend/presentation/shared/Icon";
 export default function ProductDetail({ id }: { id: string }) {
-  const { publishedProducts: products, publicCategories: categories } =
-    useSite();
+  const {
+    publishedProducts: products,
+    publicCategories: categories,
+    publicArticles: articles,
+  } = useSite();
   const [selectedImage, setSelectedImage] = useState(0);
   const product = products.find(
     (item) => item.id === id && item.status === "published",
@@ -121,25 +124,100 @@ export default function ProductDetail({ id }: { id: string }) {
           </div>
         </div>
       </section>
-      <section className="section container">
-        <div className="section-heading">
-          <div>
-            <span className="eyebrow">THÊM Ý TƯỞNG CHO NGÔI NHÀ</span>
-            <h2>Có thể bạn cũng thích</h2>
-          </div>
-          <Link href="/products" className="text-link">
-            Xem bộ sưu tập <Icon name="arrow" size={16} />
-          </Link>
-        </div>
-        <div className="product-grid">
-          {products
-            .filter((item) => item.status === "published" && item.id !== id)
-            .slice(0, 4)
-            .map((item) => (
-              <ProductCard key={item.id} product={item} />
-            ))}
-        </div>
-      </section>
+      {(() => {
+        const sameCategoryProducts = products
+          .filter(
+            (item) =>
+              item.status === "published" &&
+              item.id !== id &&
+              item.category === product.category,
+          )
+          .slice(0, 4);
+        if (!sameCategoryProducts.length) return null;
+        return (
+          <section className="section container">
+            <div className="section-heading">
+              <div>
+                <span className="eyebrow">CÙNG DANH MỤC</span>
+                <h2>Sản phẩm tương tự</h2>
+              </div>
+              <Link
+                href={`/products?category=${encodeURIComponent(product.category)}`}
+                className="text-link"
+              >
+                Xem thêm cùng nhóm <Icon name="arrow" size={16} />
+              </Link>
+            </div>
+            <div className="product-grid">
+              {sameCategoryProducts.map((item) => (
+                <ProductCard key={item.id} product={item} />
+              ))}
+            </div>
+          </section>
+        );
+      })()}
+      {(() => {
+        const categoryName = categories
+          .find((item) => item.id === product.category)
+          ?.name.trim()
+          .toLowerCase();
+        const taggedArticles = categoryName
+          ? articles
+              .filter(
+                (item) =>
+                  item.status === "published" &&
+                  item.category.trim().toLowerCase() === categoryName,
+              )
+              .slice(0, 3)
+          : [];
+        if (!taggedArticles.length) return null;
+        return (
+          <section className="section container">
+            <div className="section-heading">
+              <div>
+                <span className="eyebrow">CẨM NANG LIÊN QUAN</span>
+                <h2>
+                  Bài viết về{" "}
+                  {
+                    categories.find((item) => item.id === product.category)
+                      ?.name
+                  }
+                </h2>
+              </div>
+              <Link href="/news" className="text-link">
+                Xem cẩm nang <Icon name="arrow" size={16} />
+              </Link>
+            </div>
+            <div className="journal-grid">
+              {taggedArticles.map((article) => (
+                <Link
+                  href={`/news/${article.slug}`}
+                  key={article.slug}
+                  className="journal-card"
+                >
+                  <div className="journal-image">
+                    <Image
+                      src={article.image}
+                      alt={article.title}
+                      fill
+                      sizes="(max-width: 760px) 100vw, 33vw"
+                    />
+                  </div>
+                  <span className="journal-meta">
+                    <span>{article.category}</span>
+                    <span>{article.time}</span>
+                  </span>
+                  <h3>{article.title}</h3>
+                  <p>{article.intro}</p>
+                  <span className="journal-read">
+                    Đọc bài viết <Icon name="arrow" size={16} />
+                  </span>
+                </Link>
+              ))}
+            </div>
+          </section>
+        );
+      })()}
       <ConsultationCTA />
     </>
   );

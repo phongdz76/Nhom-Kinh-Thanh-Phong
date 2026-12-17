@@ -1,6 +1,6 @@
 import "server-only";
 import { notFound } from "next/navigation";
-import { findPublicContent } from "@/backend/composition/services";
+import { findPublicContent, publicSite } from "@/backend/composition/services";
 import ArticlePage from "@/frontend/presentation/website/pages/ArticlePage";
 import { canonicalOrigin, JsonLd, metadataForPage } from "./SeoRoutes";
 import { breadcrumbSchema } from "@/frontend/infrastructure/seo/metadata";
@@ -20,14 +20,40 @@ export async function generateMetadata({
     true,
   );
 }
+const normalizeTag = (value: string) =>
+  value.trim().toLowerCase().normalize("NFC");
+
 export default async function ArticleRoute({
   params,
 }: {
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const article = await findPublicContent("posts", slug);
+  const [article, site] = await Promise.all([
+    findPublicContent("posts", slug),
+    publicSite(),
+  ]);
   if (!article) notFound();
+  const tag = normalizeTag(article.category);
+  const relatedArticles = site.articles
+    .filter(
+      (item) =>
+        item.status === "published" &&
+        item.slug !== article.slug &&
+        normalizeTag(item.category) === tag,
+    )
+    .slice(0, 3);
+  const matchedCategory = site.categories.find(
+    (item) => item.isActive && normalizeTag(item.name) === tag,
+  );
+  const relatedProducts = matchedCategory
+    ? site.products
+        .filter(
+          (item) =>
+            item.status === "published" && item.category === matchedCategory.id,
+        )
+        .slice(0, 4)
+    : [];
   const origin = canonicalOrigin();
   const path = `/news/${encodeURIComponent(slug)}`;
   return (
@@ -54,7 +80,12 @@ export default async function ArticleRoute({
           ]}
         />
       )}
-      <ArticlePage article={article} />
+      <ArticlePage
+        article={article}
+        relatedArticles={relatedArticles}
+        relatedProducts={relatedProducts}
+        matchedCategoryId={matchedCategory?.id}
+      />
     </>
   );
 }
