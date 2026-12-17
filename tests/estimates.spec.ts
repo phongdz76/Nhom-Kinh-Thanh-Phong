@@ -174,8 +174,11 @@ test("owner-only quotations persist, reject stale writes, and export genuine A4 
     expect(cellXml("C9")).toContain("<v>0.91</v>");
     expect(cellXml("D9")).toContain("<v>2.15</v>");
     expect(cellXml("G9")).toContain("<v>7.826</v>");
+    expect(cellXml("G9")).toContain("ROUND(C9*D9*E9,6)");
     expect(cellXml("I9")).toContain("<v>15652000</v>");
-    expect(cellXml("I9")).toContain("IF(ISNUMBER(J9),J9,ROUND(G9*H9,0))");
+    expect(cellXml("I9")).toContain(
+      "IF(ISNUMBER(J9),J9,ROUND(ROUND(G9*H9,6),0))",
+    );
     expect(cellXml("I23")).toContain("<v>163705200</v>");
     expect(sheet).toMatch(/<col\b[^>]*min="10"[^>]*hidden="1"/);
     const word = await owner.get(

@@ -18,7 +18,7 @@ export default function AboutProcess() {
               CÁCH CÙNG NHAU BẮT ĐẦU
             </span>
             <h2 id="about-process-title">
-              Rõ ràng qua <span>từng bước.</span>
+              Rõ ràng qua <span>từng bước</span>
             </h2>
           </div>
           <p>

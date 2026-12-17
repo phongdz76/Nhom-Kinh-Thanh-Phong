@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   calculateEstimate,
   type Estimate,
@@ -59,10 +59,23 @@ export function useEstimateEditor(
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
+  const [readyDownload, setReadyDownload] = useState<{
+    url: string;
+    filename: string;
+  } | null>(null);
+  const downloadUrlRef = useRef<string | null>(null);
   const [preview, setPreview] = useState(false);
   const [source, setSource] = useState<EstimateExample | null>(null);
   const calculation = calculateEstimate(draft);
   const dirty = savedContent && savedContent !== JSON.stringify(draft);
+  const clearDownload = useCallback(() => {
+    if (downloadUrlRef.current) {
+      URL.revokeObjectURL(downloadUrlRef.current);
+      downloadUrlRef.current = null;
+    }
+    setReadyDownload(null);
+  }, []);
+  useEffect(() => clearDownload, [clearDownload]);
   const refreshList = useCallback(async () => {
     const result = await gateway.list();
     setRecords(result.estimates);
@@ -85,6 +98,7 @@ export function useEstimateEditor(
     setMessage("");
   }
   function reset() {
+    clearDownload();
     setDraft(blank(settings, user));
     setSaved(null);
     setSavedContent("");
@@ -119,14 +133,25 @@ export function useEstimateEditor(
           window.location.assign(`/admin/estimates/${record.id}/print`);
         }
       } else if (action === "xlsx" || action === "docx") {
-        const url = URL.createObjectURL(
-          await gateway.export(record.id, action),
-        );
+        const rawBlob = await gateway.export(record.id, action);
+        const mime =
+          action === "xlsx"
+            ? "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+            : "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+        const typedBlob = new Blob([rawBlob], { type: mime });
+        const filename = `${record.document.code}.${action}`;
+        clearDownload();
+        const url = URL.createObjectURL(typedBlob);
+        downloadUrlRef.current = url;
+        setReadyDownload({ url, filename });
         const anchor = window.document.createElement("a");
         anchor.href = url;
-        anchor.download = `${record.document.code}.${action}`;
+        anchor.download = filename;
+        anchor.rel = "noopener";
+        anchor.style.display = "none";
+        window.document.body.appendChild(anchor);
         anchor.click();
-        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        anchor.remove();
       }
       setMessage(
         action === "save"
@@ -141,6 +166,7 @@ export function useEstimateEditor(
     }
   }
   async function loadExample() {
+    clearDownload();
     setBusy(true);
     setError("");
     try {
@@ -159,6 +185,7 @@ export function useEstimateEditor(
     }
   }
   async function openRecord(id: string) {
+    clearDownload();
     setBusy(true);
     setError("");
     try {
@@ -183,6 +210,7 @@ export function useEstimateEditor(
     busy,
     error,
     message,
+    readyDownload,
     preview,
     setPreview,
     source,

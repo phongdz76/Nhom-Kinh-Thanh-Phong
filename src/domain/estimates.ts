@@ -95,18 +95,26 @@ export type EstimateLine = z.infer<typeof estimateLineSchema>;
 export const unitLabel = { m2: "m²", bo: "bộ", md: "m dài" };
 const roundedDong = (numerator: bigint) =>
   Number((numerator + 500_000n) / 1_000_000n);
+const nonNegInt = (value: number) =>
+  BigInt(Math.max(0, Math.round(Number(value) || 0)));
+const paymentPart = (total: number, rate: number) => {
+  const safeRate = BigInt(
+    Math.max(0, Math.min(100, Math.round(Number(rate) || 0))),
+  );
+  return Number((BigInt(Math.max(0, total)) * safeRate + 50n) / 100n);
+};
 export function calculateLine(line: EstimateLine) {
   const micros =
     line.measurement === "manual"
-      ? BigInt(Math.round((Number(line.volume) || 0) * 1e6))
+      ? BigInt(Math.max(0, Math.round((Number(line.volume) || 0) * 1e6)))
       : line.unit === "bo"
-        ? BigInt(line.quantity || 0) * 1_000_000n
+        ? nonNegInt(line.quantity) * 1_000_000n
         : line.unit === "md"
-          ? BigInt(line.width || 0) * BigInt(line.quantity || 0) * 1000n
-          : BigInt(line.width || 0) *
-            BigInt(line.height || 0) *
-            BigInt(line.quantity || 0);
-  const baseAmount = roundedDong(micros * BigInt(line.unitPrice || 0));
+          ? nonNegInt(line.width) * nonNegInt(line.quantity) * 1000n
+          : nonNegInt(line.width) *
+            nonNegInt(line.height) *
+            nonNegInt(line.quantity);
+  const baseAmount = roundedDong(micros * nonNegInt(line.unitPrice));
   const amount = line.agreedAmount === null ? baseAmount : line.agreedAmount;
   return {
     ...line,
@@ -120,11 +128,8 @@ export function calculateEstimate(doc: Pick<Estimate, "lines" | "payments">) {
   const lines = doc.lines.map(calculateLine);
   const total = lines.reduce((sum, line) => sum + line.amount, 0);
   const baseTotal = lines.reduce((sum, line) => sum + line.baseAmount, 0);
-  const first = Math.round((total * doc.payments[0]) / 100);
-  const second = Math.min(
-    total - first,
-    Math.round((total * doc.payments[1]) / 100),
-  );
+  const first = Math.min(total, paymentPart(total, doc.payments[0]));
+  const second = Math.min(total - first, paymentPart(total, doc.payments[1]));
   return {
     lines,
     total,
@@ -142,3 +147,34 @@ export const paymentLabels = [
   "Khi chuyển hàng đến lắp đặt",
   "Sau nghiệm thu, bàn giao",
 ];
+
+const FORMULA_TEXT_PREFIX = /^[\t\r\n]*[=+\-@]|^[\t\r]/;
+
+export function safeExcelText(text: string): string {
+  return FORMULA_TEXT_PREFIX.test(text) ? `'${text}` : text;
+}
+
+export function estimateLineDisplay(
+  line: Pick<EstimateLine, "measurement" | "unit" | "width" | "height">,
+) {
+  return {
+    showWidth: line.measurement !== "manual" && line.width > 0,
+    showHeight:
+      line.measurement !== "manual" && line.unit !== "md" && line.height > 0,
+    showQuantity: line.measurement !== "manual",
+  };
+}
+
+export function estimateExcelFormulas(
+  line: Pick<EstimateLine, "unit">,
+  row: number,
+) {
+  const volume =
+    line.unit === "m2"
+      ? `ROUND(C${row}*D${row}*E${row},6)`
+      : line.unit === "md"
+        ? `ROUND(C${row}*E${row},6)`
+        : `E${row}`;
+  const amount = `IF(ISNUMBER(J${row}),J${row},ROUND(ROUND(G${row}*H${row},6),0))`;
+  return { volume, amount };
+}

@@ -8,7 +8,7 @@ export default function ContactPage() {
         <Breadcrumb items={[{ label: "Liên hệ" }]} />
         <PageHeading
           eyebrow="KẾT NỐI VỚI THANH PHONG"
-          title="Cùng mở ra một không gian mới."
+          title="Cùng mở ra một không gian mới"
           description="Một ý tưởng nhỏ hôm nay có thể là khởi đầu cho góc sống bạn luôn mong muốn."
         />
       </div>

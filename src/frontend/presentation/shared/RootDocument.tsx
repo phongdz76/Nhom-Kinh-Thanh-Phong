@@ -32,9 +32,10 @@ export default function RootDocument({
   initialUser,
 }: SiteProviderProps) {
   return (
-    <html lang="vi">
+    <html lang="vi" suppressHydrationWarning>
       <body
         id="top"
+        suppressHydrationWarning
         className={`${geistSans.variable} ${geistMono.variable} antialiased min-h-screen flex flex-col`}
       >
         <SiteShell initialData={initialData} initialUser={initialUser}>

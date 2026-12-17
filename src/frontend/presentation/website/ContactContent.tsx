@@ -16,7 +16,7 @@ export default function ContactContent() {
           <h2>
             Ngôi nhà của bạn
             <br />
-            bắt đầu từ ý tưởng.
+            bắt đầu từ ý tưởng
           </h2>
           <p>
             Bạn đã có bản vẽ, một mẫu cửa yêu thích, hay chỉ vừa bắt đầu tìm
@@ -80,7 +80,7 @@ export default function ContactContent() {
               src="/images/sliding-door.jpg"
               alt="Không gian sống minh họa với cửa kính đón sáng"
             />
-            <span>Mỗi góc nhà, một câu chuyện riêng.</span>
+            <span>Mỗi góc nhà, một câu chuyện riêng</span>
           </div>
         </aside>
         <Suspense

@@ -16,7 +16,8 @@ export default function ArticlePage({ article }: { article: Article }) {
       <article className="article-layout container">
         <header>
           <span className="eyebrow">
-            {article.category} · {article.time}
+            <span>{article.category}</span>
+            <span>{article.time}</span>
           </span>
           <h1>{article.title}</h1>
           <p className="article-intro">{article.intro}</p>

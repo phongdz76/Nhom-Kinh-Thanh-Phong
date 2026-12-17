@@ -2,6 +2,7 @@ import { formatMetres } from "@/domain/measurements";
 import type { Estimate } from "@/domain/estimates";
 import {
   calculateEstimate,
+  estimateLineDisplay,
   formatMoney,
   formatVolume,
   paymentLabels,
@@ -71,22 +72,26 @@ export default function EstimateSheet({
           </tr>
         </thead>
         <tbody>
-          {result.lines.map((line, index) => (
-            <tr key={line.id}>
-              <td>{index + 1}</td>
-              <td>
-                {line.description}
-                {line.agreedAmount !== null && <small> (giá chốt)</small>}
-              </td>
-              <td>{line.width ? formatMetres(line.width) : "—"}</td>
-              <td>{line.height ? formatMetres(line.height) : "—"}</td>
-              <td>{line.quantity}</td>
-              <td>{unitLabel[line.unit]}</td>
-              <td>{formatVolume(line.volume)}</td>
-              <td>{formatMoney(line.unitPrice)}</td>
-              <td>{formatMoney(line.amount)}</td>
-            </tr>
-          ))}
+          {result.lines.map((line, index) => {
+            const { showWidth, showHeight, showQuantity } =
+              estimateLineDisplay(line);
+            return (
+              <tr key={line.id}>
+                <td>{index + 1}</td>
+                <td>
+                  {line.description}
+                  {line.agreedAmount !== null && <small> (giá chốt)</small>}
+                </td>
+                <td>{showWidth ? formatMetres(line.width) : "—"}</td>
+                <td>{showHeight ? formatMetres(line.height) : "—"}</td>
+                <td>{showQuantity ? line.quantity : "—"}</td>
+                <td>{unitLabel[line.unit]}</td>
+                <td>{formatVolume(line.volume)}</td>
+                <td>{formatMoney(line.unitPrice)}</td>
+                <td>{formatMoney(line.amount)}</td>
+              </tr>
+            );
+          })}
         </tbody>
         <tfoot>
           <tr>

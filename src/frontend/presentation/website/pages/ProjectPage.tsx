@@ -23,7 +23,7 @@ export default function ProjectPage({
         ]}
       />
       <PageHeading
-        eyebrow={`${project.type} · Ý TƯỞNG ỨNG DỤNG`}
+        eyebrow={project.type}
         title={project.title}
         description={project.description}
       />
@@ -42,7 +42,7 @@ export default function ProjectPage({
           <h2>
             Từ cảm hứng
             <br />
-            đến lựa chọn của bạn.
+            đến lựa chọn của bạn
           </h2>
         </div>
         <div>

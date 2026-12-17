@@ -41,7 +41,7 @@ export default function AboutStory() {
               TINH THẦN THANH PHONG
             </span>
             <h2 id="about-story-title">
-              Đường nét tinh gọn.<span>Lựa chọn có chủ đích.</span>
+              Đường nét tinh gọn<span>Lựa chọn có chủ đích</span>
             </h2>
             <p className="about-story-lead">
               Một ô cửa đẹp không chỉ để nhìn. Đó còn là cách đón ánh sáng, mở

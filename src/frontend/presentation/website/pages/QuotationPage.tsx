@@ -9,7 +9,7 @@ export default function QuotationPage() {
         <Breadcrumb items={[{ label: "Nhận báo giá" }]} />
         <PageHeading
           eyebrow="GIẢI PHÁP THEO CÔNG TRÌNH"
-          title="Báo giá bắt đầu từ nhu cầu thật."
+          title="Báo giá bắt đầu từ nhu cầu thật"
           description="Kích thước, hệ nhôm, loại kính và phụ kiện tạo nên phương án phù hợp với bạn."
         />
       </div>
