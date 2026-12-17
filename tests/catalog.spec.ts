@@ -106,12 +106,12 @@ const firstCode = (page: Page) =>
 const parameter = (page: Page, name: string) =>
   new URL(page.url()).searchParams.get(name);
 
-test("pagination renders twelve cards, preserves every product, and scrolls without fetching a new listing", async ({
+test("pagination renders ten cards, preserves every product, and scrolls without fetching a new listing", async ({
   page,
 }) => {
   await openCatalog(page);
-  await expect(page.locator(".catalog-grid .product-card")).toHaveCount(12);
-  await expect(summary(page)).toContainText("1–12");
+  await expect(page.locator(".catalog-grid .product-card")).toHaveCount(10);
+  await expect(summary(page)).toContainText("1–10");
   await expect(summary(page)).toContainText("97");
   await expect(firstCode(page)).toHaveAttribute(
     "data-product-code",
@@ -140,7 +140,7 @@ test("pagination renders twelve cards, preserves every product, and scrolls with
   await navigation(page)
     .getByRole("link", { name: "Trang 2", exact: true })
     .click();
-  await expect(summary(page)).toContainText("13–24");
+  await expect(summary(page)).toContainText("11–20");
   await expect(page.locator("#catalog-products")).toBeFocused();
   await expect
     .poll(() =>
@@ -167,10 +167,10 @@ test("pagination renders twelve cards, preserves every product, and scrolls with
   ).toBe("same-document");
   expect(listingRequests).toEqual([]);
   await navigation(page)
-    .getByRole("link", { name: "Trang 9", exact: true })
+    .getByRole("link", { name: "Trang 10", exact: true })
     .click();
-  await expect(page.locator(".catalog-grid .product-card")).toHaveCount(1);
-  await expect(summary(page)).toContainText("97–97");
+  await expect(page.locator(".catalog-grid .product-card")).toHaveCount(7);
+  await expect(summary(page)).toContainText("91–97");
   await expect(
     navigation(page).getByLabel("Trang sau", { exact: true }),
   ).toHaveAttribute("aria-disabled", "true");
@@ -186,12 +186,12 @@ test("direct links, reload and browser history restore page and all filters", as
   });
   await expect(firstCode(page)).toHaveAttribute(
     "data-product-code",
-    `${prefix}-025`,
+    `${prefix}-021`,
   );
   await page.reload();
   await expect(firstCode(page)).toHaveAttribute(
     "data-product-code",
-    `${prefix}-025`,
+    `${prefix}-021`,
   );
   await expect(page.getByLabel("Sắp xếp sản phẩm")).toHaveValue("name");
   await navigation(page)
@@ -199,18 +199,18 @@ test("direct links, reload and browser history restore page and all filters", as
     .click();
   await expect(firstCode(page)).toHaveAttribute(
     "data-product-code",
-    `${prefix}-013`,
+    `${prefix}-011`,
   );
   expect(parameter(page, "utm_source")).toBe("catalog-test");
   await page.goBack();
   await expect(firstCode(page)).toHaveAttribute(
     "data-product-code",
-    `${prefix}-025`,
+    `${prefix}-021`,
   );
   await page.goForward();
   await expect(firstCode(page)).toHaveAttribute(
     "data-product-code",
-    `${prefix}-013`,
+    `${prefix}-011`,
   );
   expect(parameter(page, "q")).toBe(prefix);
   expect(parameter(page, "sort")).toBe("name");
@@ -263,7 +263,7 @@ test("category, opening, sorting and search reset pagination and clearing filter
   for (const key of ["category", "q", "opening", "sort", "page"])
     expect(parameter(page, key)).toBeNull();
   await expect(page.getByLabel("Sắp xếp sản phẩm")).toHaveValue("featured");
-  await expect(page.locator(".catalog-grid .product-card")).toHaveCount(12);
+  await expect(page.locator(".catalog-grid .product-card")).toHaveCount(10);
 });
 
 test("invalid URL pages are corrected and oversized pages resolve to the last page", async ({
@@ -273,9 +273,9 @@ test("invalid URL pages are corrected and oversized pages resolve to the last pa
     await openCatalog(page, { page: value });
     await expect
       .poll(() => parameter(page, "page"))
-      .toBe(value === "999" ? "9" : null);
+      .toBe(value === "999" ? "10" : null);
     await expect(page.locator(".catalog-grid .product-card")).toHaveCount(
-      value === "999" ? 1 : 12,
+      value === "999" ? 7 : 10,
     );
   }
 });
@@ -295,7 +295,7 @@ test("pagination is usable with keyboard at desktop, tablet and small mobile wid
     await expect(next).toBeFocused();
     await expect(next).toHaveCSS("outline-offset", "-2px");
     await page.keyboard.press("Enter");
-    await expect(summary(page)).toContainText("61–72");
+    await expect(summary(page)).toContainText("51–60");
     await expect(page.locator("#catalog-products")).toBeFocused();
     expect(
       await page.evaluate(
@@ -340,8 +340,8 @@ test("background product changes clamp the page and empty results hide paginatio
       .toBe(total);
   }
   await refresh("24");
-  await expect.poll(() => parameter(page, "page")).toBe("2");
-  await expect(summary(page)).toContainText("13–24");
+  await expect.poll(() => parameter(page, "page")).toBe("3");
+  await expect(summary(page)).toContainText("21–24");
   remaining = 0;
   await refresh("0");
   await expect(navigation(page)).toHaveCount(0);

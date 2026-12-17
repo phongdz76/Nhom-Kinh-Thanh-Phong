@@ -1,6 +1,6 @@
 import type { Product } from "@/domain/models";
 
-export const CATALOG_PAGE_SIZE = 12;
+export const CATALOG_PAGE_SIZE = 10;
 export const CATALOG_OPENINGS = [
   "Mở lùa",
   "Mở quay",

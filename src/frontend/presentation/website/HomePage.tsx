@@ -228,7 +228,7 @@ export default function HomePage() {
             </div>
           </div>
           <div className="project-grid">
-            {projects.map((project) => (
+            {projects.slice(0, 3).map((project) => (
               <Link
                 href={`/projects/${project.id}`}
                 className="project-card"
