@@ -2315,8 +2315,8 @@ textarea::placeholder {
   border-left: 2px solid #becdb8;
   background: #f7f8f2;
   padding: 13px 17px;
-  font-size: 11px !important;
-  color: #849178 !important;
+  font-size: 11px;
+  color: #849178;
   line-height: 1.9;
 }
 .light-projects .project-type {
@@ -4055,7 +4055,7 @@ textarea::placeholder {
     font-size: 33px;
   }
   .detail-subtitle {
-    font-size: 14px !important;
+    font-size: 14px;
   }
   .detail-copy > p:not(.detail-subtitle) {
     font-size: 12px;
@@ -5174,15 +5174,22 @@ textarea::placeholder {
 /* Regular text and bold text share --text-body across every public page. */
 .hero-copy p,
 .hero-foot div > span,
+.hero-photo-caption > span,
 .benefit span,
 .heading-aside p,
 .heading-description,
+.image-tag,
 .product-content > p,
 .product-bottom > span,
+.about-photo-label > span,
+.about-wide-image > span,
 .about-copy > p,
 .about-points > span,
+.project-type,
+.section-disclaimer,
 .process-card p,
 .process-step p,
+.journal-card > span,
 .journal-card > p,
 .journal-card > .journal-meta,
 .journal-card .journal-read,
@@ -5190,9 +5197,13 @@ textarea::placeholder {
 .cta-inner .cta-description,
 .page-heading p,
 .breadcrumb,
+.header-search input,
+.header-search-submit,
+.mobile-search-button,
 .catalog-categories > button,
 .catalog-categories small,
 .catalog-toolbar input,
+.search-field input,
 .opening-filter select,
 .catalog-result,
 .catalog-result p > span,
@@ -5203,9 +5214,13 @@ textarea::placeholder {
 .sidebar-help p,
 .empty-state p,
 .detail-subtitle,
+.detail-copy .detail-subtitle,
 .detail-copy > p:not(.detail-subtitle),
+.detail-pricing > span,
 .detail-pricing p,
 .detail-note,
+.specification-list,
+.detail-copy .specification-list,
 .specification-list dt,
 .specification-list dd,
 .project-detail-text > div > p,
@@ -5219,17 +5234,26 @@ textarea::placeholder {
 .about-process-body p,
 .about-process-note p,
 .about-process-outcome span,
+.quotation-factors > div,
 .contact-copy > p,
 .contact-methods p,
 .contact-methods a,
+.contact-image > span,
 .contact-map-info p,
+.contact-action-label,
+.live-chat-header p,
+.live-chat-loading,
+.live-chat-unavailable,
 .form-title p,
 .consultation-form label,
+.consultation-form .form-grid label,
 .consultation-form .form-grid input:not([type="checkbox"]):not([type="radio"]),
 .consultation-form .form-grid select,
 .consultation-form .form-grid textarea,
 .consultation-form .form-grid label > small,
 .consultation-form fieldset legend,
+.request-type legend,
+.request-type label,
 .consent-field span,
 .form-demo-note,
 .form-error,
@@ -5248,17 +5272,24 @@ textarea::placeholder {
 .footer-caption,
 .footer-contact-item,
 .footer-fallback-text,
+.footer-bottom,
 .footer-copyright {
   font-size: var(--text-body);
   font-weight: 400;
   line-height: 1.6;
 }
 main .button,
+main .hero-buttons .button,
+main .cta-inner .button,
 .site-footer .button,
 .submit-button,
 .zalo-inline,
+.header-search-heading label,
+.live-chat-header h2,
+.hero-photo-caption > strong,
 .hero-foot strong,
 .benefit strong,
+.quotation-factors > div > span,
 .product-content h3,
 .catalog-grid .product-content h3,
 .catalog-sidebar h2,
@@ -5267,6 +5298,8 @@ main .button,
 .catalog-page-summary strong,
 .sidebar-help h3,
 .sidebar-help .text-link,
+.heading-aside .text-link,
+.section-heading > .text-link,
 .section-heading .text-link,
 .text-link,
 .hero-secondary,
