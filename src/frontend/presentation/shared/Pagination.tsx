@@ -72,24 +72,15 @@ export default function Pagination({
       </span>
     );
   }
-  const previous = (
-    <>
-      <Icon name="chevron" size={15} />
-      <span className="catalog-pagination-control-label">Trước</span>
-    </>
-  );
-  const next = (
-    <>
-      <span className="catalog-pagination-control-label">Sau</span>
-      <Icon name="chevron" size={15} />
-    </>
-  );
+  const previous = <Icon name="chevron" size={16} />;
+  const next = <Icon name="chevron" size={16} />;
   return (
     <nav className="catalog-pagination-nav" aria-label="Phân trang sản phẩm">
       {page === 1 ? (
         <span
           className="catalog-pagination-control catalog-pagination-previous"
           aria-label="Trang trước"
+          title="Trang trước"
           aria-disabled="true"
         >
           {previous}
@@ -108,6 +99,7 @@ export default function Pagination({
         <span
           className="catalog-pagination-control"
           aria-label="Trang sau"
+          title="Trang sau"
           aria-disabled="true"
         >
           {next}

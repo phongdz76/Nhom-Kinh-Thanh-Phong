@@ -239,14 +239,35 @@ export const catalogRepository: CatalogRepository = {
         user: payloadActor(user),
         overrideAccess: false,
       });
-    } else
+    } else {
+      const baseSlug = values.name
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/đ/g, "d")
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-+|-+$/g, "")
+        .slice(0, 64);
+      let publicId = baseSlug || `sp-${crypto.randomUUID().slice(0, 8)}`;
+      const duplicate = (
+        await payload.find({
+          collection: "products",
+          where: { publicId: { equals: publicId } },
+          limit: 1,
+          user: payloadActor(user),
+          overrideAccess: false,
+        })
+      ).docs[0];
+      if (duplicate)
+        publicId = `${publicId}-${crypto.randomUUID().slice(0, 6)}`;
       document = await payload.create({
         collection: "products",
-        data: { ...data, publicId: `p-${crypto.randomUUID()}` },
+        data: { ...data, publicId },
         depth: 1,
         user: payloadActor(user),
         overrideAccess: false,
       });
+    }
     return productDTO(document);
   },
   async saveCategory(data, user) {

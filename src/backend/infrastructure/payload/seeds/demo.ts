@@ -9,7 +9,7 @@ export const categories = [
 ];
 export const initialProducts = [
   {
-    id: "1",
+    id: "cua-nhom-mo-lua-4-canh-trang",
     code: "TP-001",
     name: "Cửa đi nhôm kính mở lùa 4 cánh trắng sứ",
     category: "doors",
@@ -28,7 +28,7 @@ export const initialProducts = [
     featured: true,
   },
   {
-    id: "2",
+    id: "cua-di-nhom-xingfa-4-canh",
     code: "TP-002",
     name: "Cửa đi nhôm Xingfa 4 cánh mở quay",
     category: "doors",
@@ -47,7 +47,7 @@ export const initialProducts = [
     featured: true,
   },
   {
-    id: "3",
+    id: "vach-kinh-cuong-luc-van-phong",
     code: "TP-003",
     name: "Vách kính cường lực văn phòng & cửa bản lề sàn",
     category: "glass",
@@ -67,7 +67,7 @@ export const initialProducts = [
     featured: true,
   },
   {
-    id: "4",
+    id: "lan-can-kinh-cua-lua-ban-cong",
     code: "TP-004",
     name: "Lan can kính & cửa lùa ban công căn hộ",
     category: "railings",
@@ -86,7 +86,7 @@ export const initialProducts = [
     featured: true,
   },
   {
-    id: "5",
+    id: "cua-so-nhom-xingfa-mo-hat",
     code: "TP-005",
     name: "Cửa sổ nhôm Xingfa mở hất chữ A",
     category: "windows",
@@ -102,7 +102,7 @@ export const initialProducts = [
     featured: false,
   },
   {
-    id: "6",
+    id: "vach-kinh-khung-nhom-den",
     code: "TP-006",
     name: "Vách kính khung nhôm đen & cabin kính nội thất",
     category: "glass",
@@ -118,7 +118,7 @@ export const initialProducts = [
     featured: false,
   },
   {
-    id: "7",
+    id: "mai-hien-kinh-mat-tien-nha-pho",
     code: "TP-007",
     name: "Mái hiên kính & hệ cửa mặt tiền nhà phố",
     category: "roofs",
@@ -137,7 +137,7 @@ export const initialProducts = [
     featured: false,
   },
   {
-    id: "8",
+    id: "cua-di-nhom-4-canh-chia-do",
     code: "TP-008",
     name: "Cửa đi nhôm kính 4 cánh chia đố an toàn",
     category: "doors",
@@ -153,7 +153,7 @@ export const initialProducts = [
     featured: false,
   },
   {
-    id: "9",
+    id: "cua-luoi-chong-muoi-xep",
     code: "TP-009",
     name: "Cửa lưới chống muỗi dạng xếp",
     category: "doors",
@@ -169,7 +169,7 @@ export const initialProducts = [
     featured: false,
   },
   {
-    id: "10",
+    id: "cua-kinh-cuong-luc-lua-ban-cong",
     code: "TP-010",
     name: "Cửa kính cường lực mở lùa ray treo ban công",
     category: "glass",
@@ -188,7 +188,7 @@ export const initialProducts = [
     featured: false,
   },
   {
-    id: "11",
+    id: "guong-kinh-ghep-qua-tram-noi-that",
     code: "TP-011",
     name: "Gương kính ghép quả trám trang trí nội thất",
     category: "glass",
@@ -204,7 +204,7 @@ export const initialProducts = [
     featured: false,
   },
   {
-    id: "12",
+    id: "vach-kinh-khung-nhom-van-phong",
     code: "TP-012",
     name: "Vách kính khung nhôm chia ô văn phòng công ty",
     category: "glass",
@@ -223,7 +223,7 @@ export const initialProducts = [
     featured: false,
   },
   {
-    id: "13",
+    id: "cua-kinh-ban-le-san-2-canh",
     code: "TP-013",
     name: "Cửa kính cường lực bản lề sàn 2 cánh mặt tiền",
     category: "glass",
@@ -243,7 +243,7 @@ export const initialProducts = [
     featured: false,
   },
   {
-    id: "14",
+    id: "he-cua-so-mat-dung-van-phong",
     code: "TP-014",
     name: "Hệ cửa sổ & mặt dựng nhôm kính trụ sở văn phòng",
     category: "windows",
@@ -262,7 +262,7 @@ export const initialProducts = [
     featured: false,
   },
   {
-    id: "15",
+    id: "cua-di-nhom-xingfa-4-canh-kinh",
     code: "TP-015",
     name: "Cửa đi nhôm Xingfa 4 cánh kính lớn mở quay",
     category: "doors",
@@ -281,7 +281,7 @@ export const initialProducts = [
     featured: false,
   },
   {
-    id: "16",
+    id: "cua-nhom-la-sach-thong-gio",
     code: "TP-016",
     name: "Cửa nhôm lá sách thông gió phòng kỹ thuật & WC",
     category: "doors",
@@ -306,7 +306,11 @@ export const projects = [
     category: "villa",
     description:
       "Hạng mục gia công và lắp đặt trọn bộ hệ cửa sổ nhôm kính, vách kính và ốp lam mặt tiền đồng bộ nhận diện cho tòa nhà văn phòng Thiết Thạch Group.",
-    products: ["14", "12", "13"],
+    products: [
+      "he-cua-so-mat-dung-van-phong",
+      "vach-kinh-khung-nhom-van-phong",
+      "cua-kinh-ban-le-san-2-canh",
+    ],
   },
   {
     id: "nha-vuon",
@@ -316,7 +320,11 @@ export const projects = [
     category: "villa",
     description:
       "Lắp đặt mặt dựng kính cường lực khổ lớn, vách ngăn phòng họp và cửa thủy lực bản lề sàn cho hệ thống showroom, spa và văn phòng làm việc.",
-    products: ["3", "12", "13"],
+    products: [
+      "vach-kinh-cuong-luc-van-phong",
+      "vach-kinh-khung-nhom-van-phong",
+      "cua-kinh-ban-le-san-2-canh",
+    ],
   },
   {
     id: "nha-pho",
@@ -326,7 +334,13 @@ export const projects = [
     category: "house",
     description:
       "Thi công đồng bộ cửa đi 4 cánh nhôm Xingfa, cửa sổ mở hất, cửa chia đố an toàn và mái hiên mặt tiền cho nhà phố nhiều tầng.",
-    products: ["2", "5", "7", "8", "15"],
+    products: [
+      "cua-di-nhom-xingfa-4-canh",
+      "cua-so-nhom-xingfa-mo-hat",
+      "mai-hien-kinh-mat-tien-nha-pho",
+      "cua-di-nhom-4-canh-chia-do",
+      "cua-di-nhom-xingfa-4-canh-kinh",
+    ],
   },
   {
     id: "khong-gian-mo",
@@ -336,7 +350,12 @@ export const projects = [
     category: "interior",
     description:
       "Công trình hoàn thiện hệ cửa kính lùa ray treo, vách kính khung nhôm đen và gương ghép nội thất, giúp căn hộ đón sáng và tận dụng trọn vẹn khoảng ban công.",
-    products: ["1", "6", "10", "11"],
+    products: [
+      "cua-nhom-mo-lua-4-canh-trang",
+      "vach-kinh-khung-nhom-den",
+      "cua-kinh-cuong-luc-lua-ban-cong",
+      "guong-kinh-ghep-qua-tram-noi-that",
+    ],
   },
 ];
 export const articles = [

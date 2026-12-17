@@ -3,7 +3,7 @@ const line = (maximum: number) => z.string().trim().max(maximum);
 const asset = z
   .string()
   .regex(
-    /^(\/images\/[a-zA-Z0-9_-]+\.(jpg|png|webp)|\/api\/media\/[a-f0-9-]{36})$/,
+    /^(\/images\/(?:real\/)?[a-zA-Z0-9_-]+\.(jpg|png|webp)|\/api\/media\/[a-f0-9-]{36})$/,
     "Ảnh phải được tải lên thư viện của website.",
   );
 const slug = z
