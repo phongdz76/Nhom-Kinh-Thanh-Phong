@@ -1802,8 +1802,8 @@ button:disabled {
     border-color 150ms ease;
 }
 .catalog-pagination-control {
-  gap: 7px;
-  padding: 0 12px;
+  min-width: 40px;
+  padding: 0;
 }
 .catalog-pagination-previous svg {
   transform: rotate(180deg);

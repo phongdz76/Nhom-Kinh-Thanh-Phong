@@ -491,7 +491,7 @@ test("responsive layouts and menu underline removal remain correct", async ({
       for (const route of [
         "/",
         "/products",
-        "/products/1",
+        "/products/cua-nhom-mo-lua-4-canh-trang",
         "/quotation",
         "/admin",
       ]) {

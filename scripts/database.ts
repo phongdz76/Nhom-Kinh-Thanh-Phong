@@ -209,7 +209,12 @@ try {
       const current = (
         await payload.find({
           collection: "products",
-          where: { publicId: { equals: product.id } },
+          where: {
+            or: [
+              { publicId: { equals: product.id } },
+              { code: { equals: product.code } },
+            ],
+          },
           limit: 1,
         })
       ).docs[0];
