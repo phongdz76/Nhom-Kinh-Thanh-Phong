@@ -8060,6 +8060,60 @@ main .cta-inner .button,
   color: var(--muted);
   word-break: break-all;
 }
+.content-tag-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.content-tag-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 14px;
+  border: 1px solid #d5ddd3;
+  border-radius: 999px;
+  background: #ffffff;
+  color: var(--navy);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease;
+}
+.content-tag-pill:hover {
+  border-color: var(--teal);
+  background: var(--mint);
+}
+.content-tag-pill small {
+  font-size: 13px;
+  color: var(--muted);
+}
+.content-tag-pill.partial {
+  border-color: var(--teal);
+  background: var(--mint);
+  color: var(--teal);
+}
+.content-tag-pill.active {
+  background: var(--teal);
+  border-color: var(--teal);
+  color: #ffffff;
+}
+.content-tag-pill.active small {
+  color: rgba(255, 255, 255, 0.85);
+}
+.content-product-details {
+  border-top: 1px solid #edf1eb;
+  padding-top: 12px;
+}
+.content-product-details summary {
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--teal);
+  margin-bottom: 10px;
+}
 .content-product-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

@@ -17,14 +17,7 @@ type ContentDocument = Pick<
   >;
 type EditorState = { kind: ContentKind; document: ContentDocument | null };
 
-const POST_CATEGORY_PRESETS = [
-  "Chọn cửa",
-  "Kinh nghiệm",
-  "Vật liệu",
-  "Báo giá",
-  "Bảo dưỡng",
-  "Thi công thực tế",
-];
+const POST_CATEGORY_PRESETS = ["Kinh nghiệm", "Báo giá", "Bảo dưỡng"];
 
 const PROJECT_TYPE_PRESETS = [
   "Nhà phố",
@@ -85,8 +78,19 @@ function Editor({
   document,
   onClose,
 }: EditorState & { onClose: () => void }) {
-  const { saveContent, uploadImage, products, articles, projects, media } =
-    useSite();
+  const {
+    saveContent,
+    uploadImage,
+    products,
+    publicCategories,
+    articles,
+    projects,
+    media,
+  } = useSite();
+  const productCategories = useMemo(
+    () => publicCategories.filter((item) => item.id !== "all"),
+    [publicCategories],
+  );
   const ref = useRef<HTMLDialogElement>(null);
   const formRef = useRef<HTMLFormElement>(null);
   const post = kind === "posts";
@@ -97,7 +101,6 @@ function Editor({
   const [busy, setBusy] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [showLibrary, setShowLibrary] = useState(false);
-  const [productQuery, setProductQuery] = useState("");
 
   const [title, setTitle] = useState(document?.title || "");
   const [slug, setSlug] = useState(document?.slug || document?.id || "");
@@ -106,7 +109,8 @@ function Editor({
     document?.status || "draft",
   );
   const [category, setCategory] = useState(
-    document?.category || (post ? "Kinh nghiệm" : "house"),
+    document?.category ||
+      (post ? productCategories[0]?.name || "Cửa nhôm kính" : "house"),
   );
   const [projectType, setProjectType] = useState(document?.type || "Nhà phố");
   const [summary, setSummary] = useState(
@@ -135,11 +139,14 @@ function Editor({
   const effectiveTime = timeEdited ? customTime : reading.label;
 
   const postCategorySuggestions = useMemo(() => {
+    const productTags = productCategories.map((item) => item.name);
     const existing = articles
       .map((item) => item.category.trim())
       .filter(Boolean);
-    return Array.from(new Set([...POST_CATEGORY_PRESETS, ...existing]));
-  }, [articles]);
+    return Array.from(
+      new Set([...productTags, ...POST_CATEGORY_PRESETS, ...existing]),
+    );
+  }, [productCategories, articles]);
 
   const libraryImages = useMemo(() => {
     const seen = new Set<string>();
@@ -157,15 +164,31 @@ function Editor({
     return list;
   }, [media, products, projects, articles]);
 
-  const filteredProducts = useMemo(() => {
-    const normalized = productQuery.trim().toLowerCase();
-    if (!normalized) return products;
-    return products.filter(
-      (item) =>
-        item.name.toLowerCase().includes(normalized) ||
-        item.code.toLowerCase().includes(normalized),
-    );
-  }, [products, productQuery]);
+  const productsInCategory = useCallback(
+    (categoryId: string) =>
+      products
+        .filter((item) => item.category === categoryId)
+        .map((item) => item.id),
+    [products],
+  );
+
+  const isCategoryTagActive = useCallback(
+    (categoryId: string) => {
+      const ids = productsInCategory(categoryId);
+      return ids.length > 0 && ids.every((id) => selectedProducts.includes(id));
+    },
+    [productsInCategory, selectedProducts],
+  );
+
+  const toggleCategoryTag = (categoryId: string) => {
+    const ids = productsInCategory(categoryId);
+    if (!ids.length) return;
+    setSelectedProducts((current) => {
+      const active = ids.every((id) => current.includes(id));
+      if (active) return current.filter((id) => !ids.includes(id));
+      return Array.from(new Set([...current, ...ids])).slice(0, 20);
+    });
+  };
 
   useEffect(() => {
     ref.current?.showModal();
@@ -623,43 +646,79 @@ function Editor({
                   <div className="content-card">
                     <div className="content-field-head">
                       <strong>
-                        Sản phẩm liên quan ({selectedProducts.length} đã chọn)
+                        Tag sản phẩm áp dụng ({selectedProducts.length} sản phẩm
+                        được gợi ý)
                       </strong>
+                      {selectedProducts.length > 0 && (
+                        <button
+                          type="button"
+                          className="content-inline-reset"
+                          onClick={() => setSelectedProducts([])}
+                        >
+                          Bỏ chọn hết
+                        </button>
+                      )}
                     </div>
-                    <input
-                      type="search"
-                      className="content-product-search"
-                      placeholder="Tìm nhanh theo tên sản phẩm..."
-                      value={productQuery}
-                      onChange={(event) => setProductQuery(event.target.value)}
-                    />
-                    <div className="content-product-grid">
-                      {filteredProducts.map((product) => {
-                        const checked = selectedProducts.includes(product.id);
+                    <p className="content-sidebar-hint">
+                      Chọn nhóm sản phẩm có trong công trình để website tự động
+                      gợi ý các mẫu thuộc nhóm đó.
+                    </p>
+                    <div className="content-tag-picker">
+                      {productCategories.map((item) => {
+                        const ids = productsInCategory(item.id);
+                        const active = isCategoryTagActive(item.id);
+                        const partial =
+                          !active &&
+                          ids.some((id) => selectedProducts.includes(id));
                         return (
-                          <label
-                            key={product.id}
-                            className={`content-product-option${checked ? " checked" : ""}`}
+                          <button
+                            key={item.id}
+                            type="button"
+                            className={`content-tag-pill${active ? " active" : partial ? " partial" : ""}`}
+                            onClick={() => toggleCategoryTag(item.id)}
                           >
-                            <input
-                              type="checkbox"
-                              name="products"
-                              value={product.id}
-                              checked={checked}
-                              onChange={(event) =>
-                                setSelectedProducts((current) =>
-                                  event.target.checked
-                                    ? [...current, product.id]
-                                    : current.filter((id) => id !== product.id),
-                                )
-                              }
-                            />
-                            <img src={product.image} alt="" />
-                            <span>{product.name}</span>
-                          </label>
+                            <Icon name={item.icon} size={17} />
+                            <span>{item.name}</span>
+                            <small>{ids.length}</small>
+                          </button>
                         );
                       })}
                     </div>
+                    <details className="content-product-details">
+                      <summary>
+                        Tùy chỉnh từng sản phẩm lẻ ({selectedProducts.length}{" "}
+                        mẫu đang chọn)
+                      </summary>
+                      <div className="content-product-grid">
+                        {products.map((product) => {
+                          const checked = selectedProducts.includes(product.id);
+                          return (
+                            <label
+                              key={product.id}
+                              className={`content-product-option${checked ? " checked" : ""}`}
+                            >
+                              <input
+                                type="checkbox"
+                                name="products"
+                                value={product.id}
+                                checked={checked}
+                                onChange={(event) =>
+                                  setSelectedProducts((current) =>
+                                    event.target.checked
+                                      ? [...current, product.id].slice(0, 20)
+                                      : current.filter(
+                                          (id) => id !== product.id,
+                                        ),
+                                  )
+                                }
+                              />
+                              <img src={product.image} alt="" />
+                              <span>{product.name}</span>
+                            </label>
+                          );
+                        })}
+                      </div>
+                    </details>
                   </div>
                 )}
               </div>
@@ -760,7 +819,11 @@ function Editor({
 
                   <label className="content-field">
                     <span className="content-field-head">
-                      <strong>Nhóm nội dung</strong>
+                      <strong>
+                        {post
+                          ? "Tag sản phẩm / Nhóm nội dung"
+                          : "Nhóm không gian"}
+                      </strong>
                     </span>
                     {post ? (
                       <>
@@ -768,7 +831,7 @@ function Editor({
                           name="category"
                           required
                           maxLength={100}
-                          placeholder="Ví dụ: Kinh nghiệm, Chọn cửa..."
+                          placeholder="Chọn tag sản phẩm bên dưới hoặc nhập nhóm..."
                           value={category}
                           onChange={(event) => setCategory(event.target.value)}
                         />
