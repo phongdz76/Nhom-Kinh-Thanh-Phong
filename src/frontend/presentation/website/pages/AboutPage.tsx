@@ -20,8 +20,8 @@ export default function AboutPage() {
       </div>
       <section className="container about-wide-image">
         <Image
-          src="/images/hero-house.jpg"
-          alt="Không gian sống với cửa kính — hình minh họa"
+          src="/images/real/thi-cong-mat-dung-kinh-cong-ty.webp"
+          alt="Công trình mặt dựng kính do Nhôm kính Thanh Phong thi công"
           fill
           priority
           sizes="100vw"

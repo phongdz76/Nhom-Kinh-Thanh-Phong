@@ -63,8 +63,8 @@ export default function HomePage() {
           </div>
           <div className="hero-visual">
             <Image
-              src="/images/hero-house.jpg"
-              alt="Không gian sống với cửa kính lớn nhìn ra khoảng hiên — ảnh minh họa"
+              src="/images/real/cua-nhom-mo-lua-4-canh-trang.webp"
+              alt="Cửa nhôm kính mở lùa 4 cánh thi công thực tế tại Nhôm kính Thanh Phong"
               fill
               priority
               sizes="(max-width: 760px) 92vw, (min-width: 2800px) 1280px, 46vw"
@@ -151,16 +151,16 @@ export default function HomePage() {
           <div className="about-collage">
             <div className="about-main-photo">
               <Image
-                src="/images/architecture.jpg"
-                alt="Ý tưởng kiến trúc nhà hiện đại với những khoảng mở bằng kính"
+                src="/images/real/cong-trinh-thiet-thach-group.webp"
+                alt="Công trình mặt dựng nhôm kính do Nhôm kính Thanh Phong thi công"
                 fill
                 sizes="(max-width: 760px) 100vw, 40vw"
               />
             </div>
             <div className="about-small-photo">
               <Image
-                src="/images/sliding-door.jpg"
-                alt="Không gian nội thất đón sáng — hình minh họa"
+                src="/images/real/vach-kinh-van-phong.webp"
+                alt="Vách kính cường lực văn phòng thi công thực tế"
                 fill
                 sizes="(max-width: 760px) 40vw, 20vw"
               />

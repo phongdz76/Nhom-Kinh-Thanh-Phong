@@ -106,7 +106,7 @@ function ProductEditor({
   );
   const { saveProduct, products, uploadImage, categories } = useSite();
   const [image, setImage] = useState(
-    product?.image || "/images/hero-house.jpg",
+    product?.image || "/images/real/cua-di-nhom-xingfa-4-canh.webp",
   );
   const [error, setError] = useState("");
   const [reading, setReading] = useState(false);

@@ -30,7 +30,7 @@ export default function ProjectPage({
       <div className="container project-detail-image">
         <Image
           src={project.image}
-          alt="Ảnh minh họa không gian ứng dụng nhôm kính"
+          alt={project.title}
           fill
           priority
           sizes="100vw"
@@ -47,15 +47,11 @@ export default function ProjectPage({
         </div>
         <div>
           <p>
-            Ảnh trong bộ sưu tập giúp hình dung cách bố trí cửa, kính và khoảng
-            mở. Phương án vật liệu và lắp đặt cho mỗi ngôi nhà cần được khảo sát
-            và trao đổi riêng.
+            Hình ảnh ghi nhận từ công trình thực tế do Nhôm kính Thanh Phong thi
+            công. Phương án vật liệu, kích thước và phụ kiện cho từng không gian
+            được khảo sát và trao đổi trực tiếp theo hiện trạng.
           </p>
-          <p className="inline-notice">
-            Đây là ý tưởng minh họa, không phải công trình đã thi công của Thanh
-            Phong.
-          </p>
-          <h3>Các nhóm mẫu có thể tham khảo</h3>
+          <h3>Các hạng mục nhôm kính liên quan</h3>
           <div className="project-product-links">
             {related.map((product) => (
               <Link href={`/products/${product.id}`} key={product.id}>

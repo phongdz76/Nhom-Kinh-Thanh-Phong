@@ -17,10 +17,6 @@ export default function ProjectsPage() {
         />
       </div>
       <section className="section container">
-        <p className="inline-notice">
-          Bộ sưu tập hình ảnh minh họa ứng dụng. Hồ sơ công trình thực tế của
-          Thanh Phong sẽ được bổ sung sau.
-        </p>
         <ProjectGallery />
       </section>
       <ConsultationCTA />

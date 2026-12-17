@@ -98,8 +98,7 @@ export default function Catalog() {
         </div>
         <div className="catalog-result">
           <p>
-            <strong>{result.total}</strong> mẫu sản phẩm{" "}
-            <span>(hình ảnh tham khảo)</span>
+            <strong>{result.total}</strong> mẫu sản phẩm
           </p>
           <select
             value={sort}

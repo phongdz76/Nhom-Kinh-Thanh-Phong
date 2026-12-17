@@ -28,8 +28,8 @@ export default function AboutStory() {
           <figure className="about-story-visual">
             <div className="about-story-image">
               <Image
-                src="/images/sliding-door.jpg"
-                alt="Ánh sáng qua khung cửa kính trong phòng khách — ảnh không gian minh họa"
+                src="/images/real/cua-di-nhom-xingfa-4-canh.webp"
+                alt="Cửa đi nhôm Xingfa 4 cánh thi công thực tế tại công trình"
                 fill
                 sizes="(max-width: 760px) calc(100vw - 48px), (max-width: 1100px) 44vw, 540px"
               />
