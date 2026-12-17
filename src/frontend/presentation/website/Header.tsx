@@ -4,6 +4,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import BrandLink, { HomeLink } from "@/frontend/presentation/shared/BrandLink";
 import Icon from "@/frontend/presentation/shared/Icon";
+import { useSite } from "@/frontend/presentation/shared/SiteProvider";
 import { useMenuNavigation } from "@/frontend/presentation/hooks/useMenuNavigation";
 const navigation = [
   ["/", "Trang chủ"],
@@ -31,12 +32,21 @@ export default function Header() {
   const pathname = usePathname();
   const router = useRouter();
   const navigateFromMenu = useMenuNavigation();
+  const { publicCategories, publishedProducts } = useSite();
   const [open, setOpen] = useState(false);
+  const [productsOpen, setProductsOpen] = useState(false);
+  const [mobileProductsOpen, setMobileProductsOpen] = useState(false);
   const [searching, setSearching] = useState(false);
   const [query, setQuery] = useState("");
   const searchToggle = useRef<HTMLButtonElement>(null);
   const searchInput = useRef<HTMLInputElement>(null);
   const menuToggle = useRef<HTMLButtonElement>(null);
+  const categoryHref = (id: string) =>
+    id === "all" ? "/products" : `/products?category=${encodeURIComponent(id)}`;
+  const categoryCount = (id: string) =>
+    id === "all"
+      ? publishedProducts.length
+      : publishedProducts.filter((product) => product.category === id).length;
   function closeSearch() {
     setSearching(false);
     const target = searchToggle.current?.getClientRects().length
@@ -46,12 +56,16 @@ export default function Header() {
   }
   useEffect(() => {
     setOpen(false);
+    setProductsOpen(false);
+    setMobileProductsOpen(false);
     setSearching(false);
   }, [pathname]);
   useEffect(() => {
     const close = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         setOpen(false);
+        setProductsOpen(false);
+        setMobileProductsOpen(false);
         if (searching) closeSearch();
       }
     };
@@ -78,22 +92,71 @@ export default function Header() {
       <div className="header-inner container">
         <BrandLink onNavigate={() => setOpen(false)} />
         <nav className="desktop-nav" aria-label="Điều hướng chính">
-          {navigation.map(([href, label]) => (
-            <NavigationLink
-              key={href}
-              href={href}
-              onNavigate={() => navigateFromMenu(href)}
-              className={
-                (href === "/" ? pathname === href : pathname.startsWith(href))
-                  ? "active"
-                  : ""
-              }
-              aria-current={pathname === href ? "page" : undefined}
-            >
-              {label}
-              {href === "/products" && <Icon name="down" size={13} />}
-            </NavigationLink>
-          ))}
+          {navigation.map(([href, label]) =>
+            href === "/products" ? (
+              <div
+                key={href}
+                className={`desktop-nav-dropdown${productsOpen ? " open" : ""}`}
+                onMouseEnter={() => setProductsOpen(true)}
+                onMouseLeave={() => setProductsOpen(false)}
+                onFocus={() => setProductsOpen(true)}
+                onBlur={(event) => {
+                  if (
+                    !event.currentTarget.contains(event.relatedTarget as Node)
+                  )
+                    setProductsOpen(false);
+                }}
+              >
+                <NavigationLink
+                  href={href}
+                  onClick={() => setProductsOpen(false)}
+                  onNavigate={() => navigateFromMenu(href)}
+                  className={pathname.startsWith(href) ? "active" : ""}
+                  aria-current={pathname === href ? "page" : undefined}
+                  aria-haspopup="menu"
+                  aria-expanded={productsOpen}
+                >
+                  {label}
+                  <Icon name="down" size={13} className="desktop-nav-chevron" />
+                </NavigationLink>
+                <div
+                  className="desktop-nav-menu"
+                  role="menu"
+                  aria-label="Danh mục sản phẩm"
+                >
+                  {publicCategories.map((category) => (
+                    <Link
+                      key={category.id}
+                      href={categoryHref(category.id)}
+                      role="menuitem"
+                      className="desktop-nav-menu-item"
+                      onClick={() => setProductsOpen(false)}
+                    >
+                      <span className="desktop-nav-menu-label">
+                        <Icon name={category.icon} size={18} />
+                        <span>{category.name}</span>
+                      </span>
+                      <small>{categoryCount(category.id)}</small>
+                    </Link>
+                  ))}
+                </div>
+              </div>
+            ) : (
+              <NavigationLink
+                key={href}
+                href={href}
+                onNavigate={() => navigateFromMenu(href)}
+                className={
+                  (href === "/" ? pathname === href : pathname.startsWith(href))
+                    ? "active"
+                    : ""
+                }
+                aria-current={pathname === href ? "page" : undefined}
+              >
+                {label}
+              </NavigationLink>
+            ),
+          )}
         </nav>
         <div className="header-actions">
           <button
@@ -199,17 +262,63 @@ export default function Header() {
           >
             Tìm kiếm sản phẩm <Icon name="search" size={18} />
           </button>
-          {navigation.map(([href, label]) => (
-            <NavigationLink
-              key={href}
-              href={href}
-              onClick={() => setOpen(false)}
-              onNavigate={() => navigateFromMenu(href)}
-            >
-              {label}
-              <Icon name="chevron" size={16} />
-            </NavigationLink>
-          ))}
+          {navigation.map(([href, label]) =>
+            href === "/products" ? (
+              <div key={href} className="mobile-nav-group">
+                <div className="mobile-nav-group-head">
+                  <NavigationLink
+                    href={href}
+                    onClick={() => setOpen(false)}
+                    onNavigate={() => navigateFromMenu(href)}
+                  >
+                    {label}
+                  </NavigationLink>
+                  <button
+                    type="button"
+                    className={`mobile-nav-expand${mobileProductsOpen ? " open" : ""}`}
+                    aria-label={
+                      mobileProductsOpen
+                        ? "Thu gọn danh mục sản phẩm"
+                        : "Mở danh mục sản phẩm"
+                    }
+                    aria-expanded={mobileProductsOpen}
+                    onClick={() => setMobileProductsOpen((value) => !value)}
+                  >
+                    <Icon name="down" size={16} />
+                  </button>
+                </div>
+                {mobileProductsOpen && (
+                  <div className="mobile-nav-sublist">
+                    {publicCategories.map((category) => (
+                      <Link
+                        key={category.id}
+                        href={categoryHref(category.id)}
+                        className="mobile-nav-subitem"
+                        onClick={() => {
+                          setOpen(false);
+                          setMobileProductsOpen(false);
+                        }}
+                      >
+                        <Icon name={category.icon} size={17} />
+                        <span>{category.name}</span>
+                        <small>{categoryCount(category.id)}</small>
+                      </Link>
+                    ))}
+                  </div>
+                )}
+              </div>
+            ) : (
+              <NavigationLink
+                key={href}
+                href={href}
+                onClick={() => setOpen(false)}
+                onNavigate={() => navigateFromMenu(href)}
+              >
+                {label}
+                <Icon name="chevron" size={16} />
+              </NavigationLink>
+            ),
+          )}
           <Link
             href="/quotation"
             className="button button-primary"
