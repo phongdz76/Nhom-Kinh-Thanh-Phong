@@ -12,6 +12,7 @@ import {
   collections,
   siteSettings,
 } from "@/backend/infrastructure/payload/collections/backend";
+import { databaseSslOption } from "@/backend/infrastructure/payload/database-ssl";
 
 const storage = objectStorage(process.env);
 const notifications = notificationConfig(process.env);
@@ -30,6 +31,7 @@ export default buildConfig({
   db: postgresAdapter({
     pool: {
       connectionString: process.env.DATABASE_URL,
+      ssl: databaseSslOption(process.env.DATABASE_URL),
       max: 5,
       connectionTimeoutMillis: 5000,
       idleTimeoutMillis: 10000,

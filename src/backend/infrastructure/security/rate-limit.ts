@@ -2,6 +2,7 @@ import "server-only";
 import pg from "pg";
 import { createHmac } from "node:crypto";
 import { ApplicationError } from "@/backend/application/errors";
+import { databaseSslOption } from "@/backend/infrastructure/payload/database-ssl";
 const globalPool = globalThis as typeof globalThis & { ratePool?: pg.Pool };
 export async function rateLimit(
   scope: string,
@@ -11,6 +12,7 @@ export async function rateLimit(
 ) {
   globalPool.ratePool ||= new pg.Pool({
     connectionString: process.env.DATABASE_URL,
+    ssl: databaseSslOption(process.env.DATABASE_URL),
     max: 3,
     connectionTimeoutMillis: 3000,
     idleTimeoutMillis: 10000,
