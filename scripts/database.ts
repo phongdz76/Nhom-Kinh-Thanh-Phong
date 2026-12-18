@@ -116,7 +116,12 @@ try {
         const current = (
           await payload.find({
             collection: "products",
-            where: { publicId: { equals: product.id } },
+            where: {
+              or: [
+                { publicId: { equals: product.id } },
+                { code: { equals: product.code } },
+              ],
+            },
             limit: 1,
           })
         ).docs[0];
@@ -133,6 +138,14 @@ try {
               _status: status,
             },
           }));
+        if (current && current.publicId !== id) {
+          await payload.update({
+            collection: "products",
+            id: current.id,
+            data: { publicId: id },
+            overrideAccess: true,
+          });
+        }
         productIds[id] = String(saved.id);
       }
       for (const article of articles) {

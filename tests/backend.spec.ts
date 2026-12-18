@@ -57,7 +57,7 @@ const lead = (extra = {}) => ({
   email: "",
   location: "Khu vực thử",
   message: "Yêu cầu dùng trong kiểm thử.",
-  productId: "1",
+  productId: "cua-nhom-mo-lua-4-canh-trang",
   type: "quotation",
   source: "/quotation",
   contactAcknowledged: true,
@@ -402,7 +402,7 @@ test("posts and projects are editable server content with unpublished records hi
     description: "Công trình dùng để kiểm thử.",
     image: "/images/hero-house.jpg",
     images: [],
-    products: ["1"],
+    products: ["cua-nhom-mo-lua-4-canh-trang"],
     status: "published",
   };
   expect(
