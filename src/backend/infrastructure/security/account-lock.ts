@@ -1,6 +1,6 @@
 import pg from "pg";
 import { ApplicationError } from "@/backend/application/errors";
-import { databaseSslOption } from "@/backend/infrastructure/payload/database-ssl";
+import { databaseConnection } from "@/backend/infrastructure/payload/database-ssl";
 
 const runtime = globalThis as typeof globalThis & { accountLockPool?: pg.Pool };
 
@@ -12,8 +12,7 @@ export async function withAccountLock<T>(
   operation: () => Promise<T>,
 ): Promise<T> {
   runtime.accountLockPool ||= new pg.Pool({
-    connectionString: process.env.DATABASE_URL,
-    ssl: databaseSslOption(process.env.DATABASE_URL),
+    ...databaseConnection(process.env.DATABASE_URL),
     max: 2,
     connectionTimeoutMillis: 5000,
     idleTimeoutMillis: 10000,

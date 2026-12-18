@@ -2,13 +2,12 @@ import pg from "pg";
 import { getPayload } from "payload";
 import config from "@payload-config";
 import { notificationConfig } from "@/backend/infrastructure/notifications/config";
-import { databaseSslOption } from "@/backend/infrastructure/payload/database-ssl";
+import { databaseConnection } from "@/backend/infrastructure/payload/database-ssl";
 
 // A scheduled function is a separate process; do not import Next's server-only entry.
 export async function runMaintenance() {
   const client = new pg.Client({
-    connectionString: process.env.DATABASE_URL,
-    ssl: databaseSslOption(process.env.DATABASE_URL),
+    ...databaseConnection(process.env.DATABASE_URL),
     connectionTimeoutMillis: 5000,
     statement_timeout: 5000,
   });
