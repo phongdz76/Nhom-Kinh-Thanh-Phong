@@ -268,35 +268,35 @@ button:disabled {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  height: 104px;
-  gap: 28px;
+  height: 78px;
+  gap: 24px;
 }
 .header-inner > a,
 .header-actions {
   flex-shrink: 0;
 }
 .site-header .brand {
-  gap: 12px;
+  gap: 10px;
 }
 .site-header .brand-symbol {
-  --brand-size: 60px;
+  --brand-size: 44px;
 }
 .site-header .brand-wordmark strong {
-  font-size: 24px;
+  font-size: 19px;
 }
 .site-header .brand-wordmark small {
-  font-size: 13px;
-  margin-top: 5px;
+  font-size: 11px;
+  margin-top: 3px;
 }
 .desktop-nav {
   display: flex;
   align-items: center;
-  gap: 26px;
+  gap: 36px;
   height: 100%;
 }
 .desktop-nav > a,
 .desktop-nav-dropdown > a {
-  font-size: 18px;
+  font-size: 15px;
   font-weight: 500;
   color: #4f5c64;
   display: flex;
@@ -319,26 +319,26 @@ button:disabled {
 .header-actions {
   display: flex;
   align-items: center;
-  gap: 15px;
+  gap: 12px;
 }
 .header-actions .header-quote {
-  min-height: 48px;
-  padding: 12px 22px;
-  gap: 16px;
-  font-size: 18px;
+  min-height: 42px;
+  padding: 9px 18px;
+  gap: 10px;
+  font-size: 15px;
   line-height: 1.4;
 }
 .header-actions .icon-button {
-  width: 44px;
-  height: 44px;
+  width: 40px;
+  height: 40px;
 }
 .header-actions .icon-button > svg {
-  width: 22px;
-  height: 22px;
-}
-.header-actions .header-quote > svg {
   width: 20px;
   height: 20px;
+}
+.header-actions .header-quote > svg {
+  width: 17px;
+  height: 17px;
 }
 .mobile-menu-toggle,
 .mobile-nav {
@@ -4861,7 +4861,7 @@ textarea::placeholder {
 @media (min-width: 761px) {
   .desktop-nav > a,
   .desktop-nav-dropdown > a {
-    font-size: 18px;
+    font-size: 15px;
   }
   .hero-secondary,
   .text-link,
@@ -4919,11 +4919,11 @@ textarea::placeholder {
 }
 @media (min-width: 1201px) and (max-width: 1399px) {
   .desktop-nav {
-    gap: 20px;
+    gap: 28px;
   }
   .desktop-nav > a,
   .desktop-nav-dropdown > a {
-    font-size: 16px;
+    font-size: 14.5px;
   }
 }
 @media (max-width: 1399px) {
@@ -4931,22 +4931,22 @@ textarea::placeholder {
     gap: 16px;
   }
   .site-header .brand-symbol {
-    --brand-size: 54px;
+    --brand-size: 42px;
   }
   .site-header .brand-wordmark strong {
-    font-size: 22px;
+    font-size: 18px;
   }
   .site-header .brand-wordmark small {
-    font-size: 12px;
+    font-size: 10px;
   }
   .header-actions .header-quote {
-    font-size: 16px;
-    padding: 12px 18px;
+    font-size: 14.5px;
+    padding: 9px 16px;
   }
 }
 @media (max-width: 1200px) {
   .header-inner {
-    height: 88px;
+    height: 72px;
   }
   .header-actions .search-toggle {
     display: none;
@@ -4954,21 +4954,21 @@ textarea::placeholder {
 }
 @media (max-width: 600px) {
   .header-inner {
-    height: 80px;
+    height: 66px;
   }
   .site-header .brand {
-    gap: 10px;
+    gap: 8px;
   }
   .site-header .brand-symbol {
-    --brand-size: 44px;
+    --brand-size: 38px;
   }
   .site-header .brand-wordmark strong {
-    font-size: 20px;
-    letter-spacing: 1px;
+    font-size: 17px;
+    letter-spacing: 0.8px;
   }
   .site-header .brand-wordmark small {
-    font-size: 10px;
-    letter-spacing: 1px;
+    font-size: 9px;
+    letter-spacing: 0.8px;
   }
   .header-actions .header-quote {
     display: none;
@@ -5400,10 +5400,10 @@ main .cta-inner .button,
 }
 .desktop-nav-menu {
   position: absolute;
-  top: calc(100% - 12px);
+  top: calc(100% - 6px);
   left: -14px;
-  min-width: 280px;
-  padding: 10px;
+  min-width: 264px;
+  padding: 8px;
   background: #ffffff;
   border: 1px solid var(--line);
   border-radius: 10px;
@@ -5423,10 +5423,10 @@ main .cta-inner .button,
 .desktop-nav-menu::before {
   content: "";
   position: absolute;
-  top: -16px;
+  top: -14px;
   left: 0;
   right: 0;
-  height: 16px;
+  height: 14px;
 }
 .desktop-nav-dropdown.open .desktop-nav-menu {
   opacity: 1;
@@ -5439,10 +5439,10 @@ main .cta-inner .button,
   align-items: center;
   justify-content: space-between;
   gap: 14px;
-  padding: 10px 12px;
+  padding: 9px 12px;
   border-radius: 7px;
   color: var(--navy);
-  font-size: var(--text-body);
+  font-size: 15px;
   font-weight: 500;
   line-height: 1.45;
   transition:
