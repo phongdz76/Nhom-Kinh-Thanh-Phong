@@ -68,13 +68,15 @@ export const downloadEstimate = endpoint(async (request, context) => {
     format === "xlsx"
       ? await exportEstimateExcel(document)
       : await exportEstimateWord(document);
+  const safeCode =
+    document.code.replace(/[^A-Za-z0-9._-]/g, "_").slice(0, 64) || "bao-gia";
   return new Response(new Uint8Array(data), {
     headers: {
       "Content-Type":
         format === "xlsx"
           ? "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
           : "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-      "Content-Disposition": `attachment; filename="${document.code}.${format}"`,
+      "Content-Disposition": `attachment; filename="${safeCode}.${format}"`,
       "Cache-Control": "private, no-store",
       "X-Content-Type-Options": "nosniff",
     },

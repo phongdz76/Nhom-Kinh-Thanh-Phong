@@ -1,4 +1,4 @@
-import type { Article, Project } from "@/domain/models";
+import type { Article, Project, PublicSite } from "@/domain/models";
 import { payloadActor } from "../actor";
 import type { User } from "@/domain/models";
 import type { CatalogRepository } from "@/backend/application/ports";
@@ -15,7 +15,26 @@ import {
   leadDTO,
 } from "@/backend/infrastructure/payload/mappers";
 
-async function publicSite() {
+type PublicSiteCache = {
+  value: PublicSite;
+  expiresAt: number;
+};
+
+let cachedPublicSite: PublicSiteCache | null = null;
+let inflightPublicSite: Promise<PublicSite> | null = null;
+
+function publicSiteCacheTtlMs() {
+  const configured = Number(process.env.PUBLIC_SITE_CACHE_MS);
+  if (Number.isFinite(configured) && configured >= 0) return configured;
+  return process.env.NETLIFY === "true" ? 15_000 : 0;
+}
+
+function invalidatePublicSiteCache() {
+  cachedPublicSite = null;
+  inflightPublicSite = null;
+}
+
+async function loadPublicSite(): Promise<PublicSite> {
   const payload = await cms();
   const categories = await payload.find({
     collection: "categories",
@@ -61,6 +80,23 @@ async function publicSite() {
     projects: projects.docs.map(projectDTO),
     settings: settingsDTO(settings),
   };
+}
+
+async function publicSite(): Promise<PublicSite> {
+  const ttl = publicSiteCacheTtlMs();
+  if (ttl > 0 && cachedPublicSite && Date.now() < cachedPublicSite.expiresAt)
+    return cachedPublicSite.value;
+  if (!inflightPublicSite) {
+    inflightPublicSite = loadPublicSite()
+      .then((value) => {
+        if (ttl > 0) cachedPublicSite = { value, expiresAt: Date.now() + ttl };
+        return value;
+      })
+      .finally(() => {
+        inflightPublicSite = null;
+      });
+  }
+  return inflightPublicSite;
 }
 async function findPublicProduct(id: string) {
   const payload = await cms();
@@ -268,6 +304,7 @@ export const catalogRepository: CatalogRepository = {
         overrideAccess: false,
       });
     }
+    invalidatePublicSiteCache();
     return productDTO(document);
   },
   async saveCategory(data, user) {
@@ -295,18 +332,19 @@ export const catalogRepository: CatalogRepository = {
           user: payloadActor(user),
           overrideAccess: false,
         });
+    invalidatePublicSiteCache();
     return { category: categoryDTO(doc), created: !current };
   },
   async saveSettings(data, user) {
     const payload = await cms();
-    return settingsDTO(
-      await payload.updateGlobal({
-        slug: "site-settings",
-        data,
-        user: payloadActor(user),
-        overrideAccess: false,
-      }),
-    );
+    const updated = await payload.updateGlobal({
+      slug: "site-settings",
+      data,
+      user: payloadActor(user),
+      overrideAccess: false,
+    });
+    invalidatePublicSiteCache();
+    return settingsDTO(updated);
   },
   async saveContent(values, user) {
     const payload = await cms();
@@ -353,6 +391,7 @@ export const catalogRepository: CatalogRepository = {
           user: payloadActor(user),
           overrideAccess: false,
         });
+    invalidatePublicSiteCache();
     return {
       document: values.kind === "posts" ? postDTO(doc) : projectDTO(doc),
       created: !existing,

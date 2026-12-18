@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 import { ApplicationError, type ErrorCode } from "@/backend/application/errors";
 import { errorStatus } from "@/domain/errors";
 import { ZodError } from "zod";
-import { guardRequest } from "@/backend/composition/security";
+import { guardRequest, logSecurityEvent } from "@/backend/composition/security";
 import { boundedBody, HttpError } from "./body";
 export { boundedBody, HttpError } from "./body";
 
@@ -22,8 +22,15 @@ export function sameOrigin(request: Request) {
   const allowedOrigin = configured
     ? new URL(configured).origin
     : new URL(request.url).origin;
-  if (!origin || origin !== allowedOrigin)
+  if (!origin || origin !== allowedOrigin) {
+    logSecurityEvent({
+      event: "origin_rejected",
+      status: 403,
+      method: request.method,
+      route: request.url,
+    });
     throw new HttpError(403, "Nguồn gửi yêu cầu không hợp lệ.");
+  }
 }
 export async function readJSON(request: Request, limit = 16384) {
   if (
@@ -63,7 +70,29 @@ export function endpoint(
           tooManyRequests: 429,
           unavailable: 503,
         };
-        const response = json({ error: error.message }, status[error.code]);
+        const codeStatus = status[error.code];
+        if (error.code === "tooManyRequests") {
+          logSecurityEvent({
+            event: "rate_limit_exceeded",
+            status: codeStatus,
+            method: request.method,
+            route: request.url,
+          });
+        } else if (
+          error.code === "unauthenticated" ||
+          error.code === "forbidden"
+        ) {
+          const pathname = new URL(request.url).pathname;
+          logSecurityEvent({
+            event: pathname.endsWith("/auth/login")
+              ? "auth_login_failed"
+              : "access_denied",
+            status: codeStatus,
+            method: request.method,
+            route: pathname,
+          });
+        }
+        const response = json({ error: error.message }, codeStatus);
         if (error.code === "tooManyRequests" || error.retryAfterSeconds)
           response.headers.set(
             "Retry-After",
@@ -92,11 +121,15 @@ export function endpoint(
           { error: "Dữ liệu không hợp lệ hoặc mã đã được sử dụng." },
           400,
         );
-      // Log a category only. Never emit contact payloads, credentials or database URLs.
-      console.error(
-        "Backend request failed:",
-        (error instanceof Error ? error.name : undefined) || "UnknownError",
-      );
+      // Log structured category metadata only. Never emit contact payloads, credentials or database URLs.
+      logSecurityEvent({
+        event: "server_error",
+        status: 503,
+        method: request.method,
+        route: request.url,
+        errorName:
+          (error instanceof Error ? error.name : undefined) || "UnknownError",
+      });
       return json(
         { error: "Chưa thể xử lý yêu cầu. Vui lòng thử lại sau." },
         503,

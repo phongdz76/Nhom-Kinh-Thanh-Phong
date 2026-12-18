@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
+  configuredMediaOrigin,
   mediaURL,
   objectStorage,
 } from "../../src/backend/infrastructure/storage/config";
@@ -68,5 +69,26 @@ test("existing R2 deployments retain their endpoint, region and media URLs", () 
   assert.equal(
     mediaURL(storage, "a.webp"),
     "https://images.example.test/a.webp",
+  );
+});
+
+test("CSP media origin accepts only credential-free HTTPS MEDIA_PUBLIC_URL origins", () => {
+  assert.equal(
+    configuredMediaOrigin({
+      MEDIA_PUBLIC_URL:
+        "https://fixture.supabase.co/storage/v1/object/public/website-media/",
+    }),
+    "https://fixture.supabase.co",
+  );
+  assert.equal(configuredMediaOrigin({}), null);
+  assert.equal(
+    configuredMediaOrigin({ MEDIA_PUBLIC_URL: "http://insecure.example.test" }),
+    null,
+  );
+  assert.equal(
+    configuredMediaOrigin({
+      MEDIA_PUBLIC_URL: "https://user:pass@fixture.supabase.co/bucket",
+    }),
+    null,
   );
 });
