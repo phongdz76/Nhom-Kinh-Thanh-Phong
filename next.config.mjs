@@ -32,7 +32,12 @@ const nextConfig = {
               "object-src 'none'; base-uri 'self'; frame-ancestors 'self'; form-action 'self'",
           },
           ...(process.env.SERVER_URL?.startsWith("https://")
-            ? [{ key: "Strict-Transport-Security", value: "max-age=31536000" }]
+            ? [
+                {
+                  key: "Strict-Transport-Security",
+                  value: "max-age=31536000; includeSubDomains",
+                },
+              ]
             : []),
         ],
       },

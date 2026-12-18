@@ -1,4 +1,5 @@
 import { requireUser } from "@/backend/interfaces/http/auth";
+import { logSecurityEvent } from "@/backend/composition/security";
 import {
   adminState,
   saveCategory,
@@ -21,7 +22,15 @@ export const getState = endpoint(async (request) => {
 export const updateSettings = endpoint(async (request) => {
   sameOrigin(request);
   const user = await requireUser(request, true);
-  return json({ settings: await saveSettings(await readJSON(request), user) });
+  const settings = await saveSettings(await readJSON(request), user);
+  logSecurityEvent({
+    event: "settings_updated",
+    status: 200,
+    method: request.method,
+    route: request.url,
+    actorRole: user.role,
+  });
+  return json({ settings });
 });
 
 export const upsertCategory = endpoint(async (request) => {

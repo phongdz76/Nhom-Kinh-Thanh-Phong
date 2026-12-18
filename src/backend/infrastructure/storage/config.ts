@@ -70,3 +70,16 @@ export function objectStorage(env: Environment): ObjectStorage | null {
 export function mediaURL(storage: ObjectStorage, filename: string) {
   return `${storage.publicURL}/${encodeURIComponent(filename)}`;
 }
+
+export function configuredMediaOrigin(env: Environment): string | null {
+  const candidate = env.MEDIA_PUBLIC_URL?.trim();
+  if (!candidate) return null;
+  try {
+    const parsed = new URL(candidate);
+    return parsed.protocol === "https:" && !parsed.username && !parsed.password
+      ? parsed.origin
+      : null;
+  } catch {
+    return null;
+  }
+}

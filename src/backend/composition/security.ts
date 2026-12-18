@@ -3,6 +3,11 @@ import { createRequestGuard } from "@/backend/application/request-security";
 import { ApplicationError } from "@/backend/application/errors";
 import { trustedClientIP } from "@/backend/infrastructure/security/client-ip";
 import { rateLimit } from "@/backend/infrastructure/security/rate-limit";
+export {
+  logSecurityEvent,
+  type SecurityEventDetails,
+  type SecurityEventName,
+} from "@/backend/infrastructure/security/audit-log";
 
 const guard = createRequestGuard({ check: rateLimit });
 export async function guardRequest(request: Request) {
