@@ -30,6 +30,10 @@ export function requestLimit(path: string, method: string) {
   return { scope: "http-api", maximum: 180, seconds: 60 };
 }
 
+export function isMultipartApiRoute(path: string) {
+  return apiRoute(path) === "admin/media";
+}
+
 export function requestBodyLimit(path: string) {
   const route = apiRoute(path);
   if (route === "admin/media") return 8 * 1024 * 1024 + 131072;

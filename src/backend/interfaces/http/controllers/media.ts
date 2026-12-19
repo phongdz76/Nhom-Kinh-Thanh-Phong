@@ -30,7 +30,15 @@ export const uploadMedia = endpoint(async (request) => {
 
 export const getMedia = endpoint(async (_request, context) => {
   const result = await media.getMedia((await context.params).id);
-  if ("redirect" in result) return Response.redirect(result.redirect);
+  if ("redirect" in result)
+    return new Response(null, {
+      status: 302,
+      headers: {
+        Location: result.redirect,
+        "Cache-Control": "public, max-age=3600, stale-while-revalidate=86400",
+        "X-Content-Type-Options": "nosniff",
+      },
+    });
   return new Response(new Uint8Array(result.data), {
     headers: {
       "Content-Type": result.mimeType,

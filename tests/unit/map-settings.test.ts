@@ -44,3 +44,14 @@ test("map fields reject executable URLs, foreign domains and pasted iframe HTML"
     );
   }
 });
+
+test("getMapLocation rejects untrusted pin URLs at render time and falls back to generated Google Maps links", () => {
+  const location = getMapLocation("387 Bình Thành", {
+    mapUrl: "javascript:alert(1)",
+    mapEmbedUrl: "https://evil.example/embed",
+  })!;
+  assert.ok(
+    location.searchUrl.startsWith("https://www.google.com/maps/search/"),
+  );
+  assert.ok(location.embedUrl.startsWith("https://maps.google.com/maps?"));
+});

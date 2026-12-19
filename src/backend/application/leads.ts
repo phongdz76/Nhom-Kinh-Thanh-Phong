@@ -39,11 +39,11 @@ export function createLeadService(deps: {
           );
         return { code: previous.code, repeated: true };
       }
+      await limiter.check("lead-attempts-global", "all", 180, 60);
       const existing = await repository.findByKey(key);
       if (existing) return repeated(existing);
       // Replays of an already stored identical request do not need a fresh
       // single-use token and never create another lead/event/notification.
-      await limiter.check("lead-attempts-global", "all", 180, 60);
       await deps.verifySubmission(verificationToken);
       const product = values.productId
         ? await catalog.findPublicProduct(values.productId)
@@ -80,9 +80,20 @@ export function createLeadService(deps: {
         throw error;
       }
     },
-    updateLead: (id: string, input: unknown, user: User) =>
-      repository.updateWithEvent(id, leadUpdateSchema.parse(input), user),
-    leadDetails: (id: string, user: User) => repository.details(id, user),
+    async updateLead(id: string, input: unknown, user: User) {
+      if (!/^[a-f0-9-]{36}$/.test(id))
+        throw new ApplicationError("notFound", "Không tìm thấy yêu cầu.");
+      return repository.updateWithEvent(
+        id,
+        leadUpdateSchema.parse(input),
+        user,
+      );
+    },
+    async leadDetails(id: string, user: User) {
+      if (!/^[a-f0-9-]{36}$/.test(id))
+        throw new ApplicationError("notFound", "Không tìm thấy yêu cầu.");
+      return repository.details(id, user);
+    },
     listLeads(user: User, page: number, limit: number) {
       if (
         !Number.isInteger(page) ||

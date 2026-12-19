@@ -3,6 +3,7 @@ import {
   createChatFrame,
   hostedChatOrigin,
 } from "@/backend/composition/chat";
+import { publicSite } from "@/backend/composition/services";
 import { tawkChatLinkSchema } from "@/domain/schemas";
 import { endpoint, HttpError } from "@/backend/interfaces/http/response";
 
@@ -10,6 +11,11 @@ export const getChatFrame = endpoint(async (request) => {
   const link = tawkChatLinkSchema.parse(
     new URL(request.url).searchParams.get("link") || "",
   );
+  const configuredLink = (
+    await publicSite()
+  ).settings.tawkDirectChatUrl?.trim();
+  if (!configuredLink || link !== tawkChatLinkSchema.parse(configuredLink))
+    throw new HttpError(403, "Liên kết chat không khớp với cấu hình website.");
   const origin = hostedChatOrigin(process.env);
   if (origin) {
     const url = new URL(origin);

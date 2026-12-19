@@ -44,6 +44,11 @@ export function createAuthService(
     },
     async changePassword(input: unknown, user: User) {
       const values = passwordSchema.parse(input);
+      if (values.newPassword === values.currentPassword)
+        throw new ApplicationError(
+          "invalid",
+          "Mật khẩu mới cần khác mật khẩu hiện tại.",
+        );
       await limiter.check("change-password", user.id, 5, 900);
       await repository.changePassword(
         user,

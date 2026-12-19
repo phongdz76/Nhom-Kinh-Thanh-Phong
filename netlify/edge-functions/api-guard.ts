@@ -1,4 +1,7 @@
-import { requestBodyLimit } from "../../src/backend/application/request-security.ts";
+import {
+  isMultipartApiRoute,
+  requestBodyLimit,
+} from "../../src/backend/application/request-security.ts";
 
 // A native edge rule blocks excess requests before SSR/database work starts.
 // These two rules fit Netlify Free's current two-rule allowance.
@@ -25,10 +28,9 @@ export default function apiGuard(request: Request) {
         { status: 403, headers },
       );
     const type = request.headers.get("content-type") || "";
-    const accepted =
-      limit > 1024 * 1024
-        ? /^multipart\/form-data\s*;\s*boundary=/i.test(type)
-        : /^application\/json(?:\s*;|$)/i.test(type);
+    const accepted = isMultipartApiRoute(path)
+      ? /^multipart\/form-data\s*;\s*boundary=/i.test(type)
+      : /^application\/json(?:\s*;|$)/i.test(type);
     if (!accepted)
       return Response.json(
         { error: "Định dạng yêu cầu không hợp lệ." },

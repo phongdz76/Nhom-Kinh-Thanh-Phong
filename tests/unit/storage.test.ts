@@ -5,6 +5,8 @@ import {
   mediaURL,
   objectStorage,
 } from "../../src/backend/infrastructure/storage/config";
+import { databaseConnection } from "../../src/backend/infrastructure/payload/database-ssl";
+import { isMultipartApiRoute } from "../../src/backend/application/request-security";
 
 export const supabaseStorage = {
   S3_ENDPOINT: "https://fixture.storage.supabase.co/storage/v1/s3",
@@ -91,4 +93,23 @@ test("CSP media origin accepts only credential-free HTTPS MEDIA_PUBLIC_URL origi
     }),
     null,
   );
+});
+
+test("databaseConnection enforces strict CA verification when DATABASE_SSL_CA is configured", () => {
+  const url =
+    "postgresql://user:pass@aws-1-ap-southeast-1.pooler.supabase.com:6543/postgres?uselibpqcompat=true&sslmode=require";
+  const strict = databaseConnection(url, {
+    DATABASE_SSL_CA:
+      "-----BEGIN CERTIFICATE-----\\nTEST\\n-----END CERTIFICATE-----",
+  });
+  assert.equal(strict.ssl?.rejectUnauthorized, true);
+  assert.equal(
+    strict.ssl?.ca,
+    "-----BEGIN CERTIFICATE-----\nTEST\n-----END CERTIFICATE-----",
+  );
+  assert.equal(strict.connectionString?.includes("uselibpqcompat"), false);
+  const compat = databaseConnection(url, {});
+  assert.equal(compat.ssl?.rejectUnauthorized, false);
+  assert.equal(isMultipartApiRoute("/api/admin/media"), true);
+  assert.equal(isMultipartApiRoute("/api/admin/content/posts"), false);
 });

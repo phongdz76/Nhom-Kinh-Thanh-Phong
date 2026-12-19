@@ -53,7 +53,7 @@ export const authRepository: AuthRepository = {
       await payload.update({
         collection: "users",
         id: user.id,
-        data: { password: newPassword },
+        data: { password: newPassword, sessions: [] },
         overrideAccess: true,
       });
       const req = await createLocalReq({ user: payloadActor(user) }, payload);
